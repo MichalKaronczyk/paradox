@@ -17,7 +17,7 @@ import { SOL_SECONDS } from '@core/constants';
 import { getWorld, hasWorld, listWorlds } from '@core/registry';
 import type { ObjectiveSpec, ParamBag, ParamValue, ScenarioSpec, WorldModule } from '@core/types';
 import { contextToPrompt, buildContext } from './context';
-import { getProvider, type AiMessage, type AiProviderConfig } from './provider';
+import { chat as providerChat, getProvider, type AiMessage, type AiProviderConfig } from './provider';
 import { LOCAL_PROVIDER_ID, type TutorSettings } from './tutor';
 import { parseAiJson } from './validator';
 
@@ -624,7 +624,7 @@ export async function generateWithAi(
   };
 
   try {
-    const res = await provider.chat({ messages, temperature: 0.3, json: true, maxTokens: 1400 }, cfg);
+    const res = await providerChat({ messages, temperature: 0.3, json: true, maxTokens: 1400 }, cfg);
     const parsed = parseJsonLoose(res.text);
     if (!parsed || typeof parsed.worldId !== 'string') {
       throw new Error('Model nie zwrocil poprawnej struktury scenariusza.');

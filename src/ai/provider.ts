@@ -106,6 +106,30 @@ export async function httpJson(
   }
 }
 
+/**
+ * Transport zapytan do dostawcy.
+ *
+ * W aplikacji desktopowej okno nie wykonuje zapytan sieciowych samo —
+ * podstawia tu funkcje, ktora przekazuje zadanie procesowi glownemu.
+ * Klucz API nigdy nie opuszcza procesu glownego, a polityka CSP okna
+ * moze blokowac wszystkie zewnetrzne hosty.
+ */
+export type ChatTransport = (req: AiRequest, cfg: AiProviderConfig) => Promise<AiResult>;
+
+let transport: ChatTransport | null = null;
+
+export function setChatTransport(t: ChatTransport | null): void {
+  transport = t;
+}
+
+/** Jedyne wejscie, przez ktore wolno wywolywac dostawcow. */
+export async function chat(req: AiRequest, cfg: AiProviderConfig): Promise<AiResult> {
+  if (transport) return transport(req, cfg);
+  const provider = getProvider(cfg.providerId);
+  if (!provider) throw new AiError(`Nieznany dostawca: ${cfg.providerId}`, cfg.providerId);
+  return provider.chat(req, cfg);
+}
+
 const registry = new Map<string, AiProvider>();
 
 export function registerProvider(p: AiProvider): void {

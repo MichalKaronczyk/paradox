@@ -14,7 +14,7 @@ import type { SimulationEngine } from '@core/engine';
 import type { ChatTurn, SimEvent } from '@core/types';
 import { buildContext, contextToPrompt } from './context';
 import { localAnswer, localExplainEvent, localMirrorComment } from './local';
-import { getProvider, listProviders, type AiMessage, type AiProviderConfig } from './provider';
+import { chat as providerChat, getProvider, listProviders, type AiMessage, type AiProviderConfig } from './provider';
 import { registerRemoteProviders } from './providers/remote';
 import { parseAiJson, validateResponse, type RawAiResponse, type ValidatedResponse } from './validator';
 
@@ -132,7 +132,7 @@ async function callProvider(
     model: settings.model || undefined,
     baseUrl: settings.baseUrl || undefined,
   };
-  const res = await provider.chat(
+  const res = await providerChat(
     { messages, temperature: settings.temperature, json: true, maxTokens: 1800 },
     cfg
   );
