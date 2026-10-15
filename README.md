@@ -155,6 +155,15 @@ Dokument nadrzędny projektu: [`PARADOX_zadanie_techniczne_2026.md`](PARADOX_zad
 
 ---
 
+## Autorzy
+
+- **Michał K.** — rdzeń silnika numerycznego, świat marsjański, laboratorium obwodów,
+  warstwa AI, interfejs 3D i powłoka Electron
+- **Alexander Belyaev** ([@BelyaevAlex](https://github.com/BelyaevAlex)) — zestaw
+  testów (224 przypadki), kompilacja aplikacji Windows i dokumentacja
+
+---
+
 ## Licencja
 
 MIT.
