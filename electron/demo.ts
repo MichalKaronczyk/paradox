@@ -48,7 +48,7 @@ export const SCENARIUSZ: DemoKrok[] = [
   // --- 1. Rozpoczecie misji marsjańskiej ---
   {
     napis: 'Misja: baza Arcadia na Marsie. Czteroosobowa załoga, dziesięć soli.',
-    detal: 'Każda wielkość pochodzi z układu dwudziestu równań różniczkowych całkowanych metoda Rungego-Kutty.',
+    detal: 'Każda wielkość pochodzi z układu dwudziestu równań różniczkowych całkowanych metodą Rungego-Kutty.',
     akcja: `
       s().selectScenario('mars', 'mars-baseline');
       s().setPanel('metrics');
@@ -59,7 +59,7 @@ export const SCENARIUSZ: DemoKrok[] = [
     czas: 11,
   },
   {
-    napis: 'Słońce porusza się zgodnie z katem zenitalnym liczonym przez model.',
+    napis: 'Słońce porusza się zgodnie z kątem zenitalnym liczonym przez model.',
     detal: 'Panele obracają się za nim, a w nocy produkcja energii spada do zera.',
     akcja: `s().setSpeed(4);`,
     czas: 9,
@@ -67,8 +67,8 @@ export const SCENARIUSZ: DemoKrok[] = [
 
   // --- 2. Decyzja użytkownika ---
   {
-    napis: 'Decyzja: zmniejszamy powierzchnię paneli z 340 do 150 metrow kwadratowych.',
-    detal: 'Zmiana działa natychmiast — w nastepnym kroku całkowania.',
+    napis: 'Decyzja: zmniejszamy powierzchnię paneli z 340 do 150 metrów kwadratowych.',
+    detal: 'Zmiana działa natychmiast — w następnym kroku całkowania.',
     akcja: `
       s().setRunning(false);
       s().setPanel('charts');
@@ -82,11 +82,11 @@ export const SCENARIUSZ: DemoKrok[] = [
   // --- 3. Policzone konsekwencje ---
   {
     napis: 'Konsekwencje policzone przez silnik, nie opisane przez model językowy.',
-    detal: 'Akumulator przestaje nadazac, pojawia się deficyt mocy i wychłodzenie habitatu.',
+    detal: 'Akumulator przestaje nadążać, pojawia się deficyt mocy i wychłodzenie habitatu.',
     czas: 15,
   },
   {
-    napis: 'Dziennik zdarzeń: każde zdarzenie ma wartości, które je wywolaly.',
+    napis: 'Dziennik zdarzeń: każde zdarzenie ma wartości, które je wywołały.',
     akcja: `
       s().setSpeed(2);
       s().setPanel('log');
@@ -96,18 +96,18 @@ export const SCENARIUSZ: DemoKrok[] = [
 
   // --- 4. Interakcja z AI ---
   {
-    napis: 'Pytanie do warstwy AI o przyczyne.',
+    napis: 'Pytanie do warstwy AI o przyczynę.',
     detal: 'AI dostaje rzeczywisty stan silnika: wartości metryk, trendy i prawa fizyczne zapisane w modelu.',
     akcja: `
       s().setRunning(false);
       s().setPanel('ai');
       await pauza(600);
-      s().askAi('Dlaczego akumulator sie rozladowuje i co z tym zrobic?');
+      s().askAi('Dlaczego akumulator sie rozładowuje i co z tym zrobic?');
     `,
     czas: 13,
   },
   {
-    napis: 'Każda liczbą w odpowiedzi jest porównywana z silnikiem.',
+    napis: 'Każda liczba w odpowiedzi jest porównywana z silnikiem.',
     detal: 'Proponowany eksperyment zostaje faktycznie przeliczony — przewidywanie też pochodzi z obliczeń.',
     akcja: `przewin('.chat-log', 0.55);`,
     czas: 11,
@@ -125,7 +125,7 @@ export const SCENARIUSZ: DemoKrok[] = [
     czas: 7,
   },
   {
-    napis: 'Zmiana parametru po cofnięciu tworzy druga gałąź czasu.',
+    napis: 'Zmiana parametru po cofnięciu tworzy drugą gałąź czasu.',
     detal: 'Oryginalny przebieg zostaje nietknięty — nic nie zostaje nadpisane.',
     akcja: `
       s().setParam('solarArea', 620);
@@ -163,7 +163,7 @@ export const SCENARIUSZ: DemoKrok[] = [
   },
   {
     napis: 'Rozjazd po kilku godzinach. Różnica siega 137 procent.',
-    detal: 'Zielona pila to rzeczywistość: akumulator rozładowuje się każdej nocy. Pomaranczowa prosta to model hipotezy.',
+    detal: 'Zielona piła to rzeczywistość: akumulator rozładowuje się każdej nocy. Pomarańczowa prosta to model hipotezy.',
     akcja: `przewin('.col.right .scroll', 0.42);`,
     czas: 12,
   },
@@ -183,7 +183,7 @@ export const SCENARIUSZ: DemoKrok[] = [
   },
   {
     napis: 'Ładowanie kondensatora zgodne ze wzorem u(t) = U(1 - e^(-t/RC)).',
-    detal: 'Błąd względem rozwiązania analitycznego: 2,5 mikrowolta na pieciu woltach.',
+    detal: 'Błąd względem rozwiązania analitycznego: 2,5 mikrowolta na pięciu woltach.',
     czas: 10,
   },
   {
@@ -202,7 +202,7 @@ export const SCENARIUSZ: DemoKrok[] = [
   },
   {
     napis: 'W modelu hipotezy za rezystorem płynie mniej prądu.',
-    detal: 'Obwód przestaje spelniac pierwsze prawo Kirchhoffa — i widac to w liczbach.',
+    detal: 'Obwód przestaje spelniac pierwsze prawo Kirchhoffa — i widać to w liczbach.',
     akcja: `przewin('.col.right .scroll', 0.4);`,
     czas: 11,
   },
@@ -228,8 +228,8 @@ export const SCENARIUSZ: DemoKrok[] = [
       podtytul: '223 testy zaliczone',
       linie: [
         'Obliczenia niezależne od AI · działa bez internetu',
-        'Dwa światy · dwanascie osi błędów poznawczych',
-        'Kod źródłowy, dokumentacja i aplikacja Windows w zgloszeniu',
+        'Dwa światy · dwanaście osi błędów poznawczych',
+        'Kod źródłowy, dokumentacja i aplikacja Windows w zgłoszeniu',
       ],
     },
     czas: 6,
@@ -288,12 +288,20 @@ const PRZYGOTOWANIE = `
 
   const nap = document.createElement('div');
   nap.id = 'demo-napis';
-  nap.innerHTML = '<div class="glowny">< OSLONA7 div>';
+  nap.appendChild(Object.assign(document.createElement('div'), { className: 'glowny' }));
+  nap.appendChild(Object.assign(document.createElement('div'), { className: 'detal' }));
   document.body.appendChild(nap);
 
   const pl = document.createElement('div');
   pl.id = 'demo-plansza';
   document.body.appendChild(pl);
+
+  const el = (klasa, tekst) => {
+    const d = document.createElement('div');
+    d.className = klasa;
+    if (tekst !== undefined) d.textContent = tekst;
+    return d;
+  };
 
   window.__demo = {
     napis(glowny, detal) {
@@ -308,13 +316,28 @@ const PRZYGOTOWANIE = `
     },
     plansza(dane) {
       const p = document.getElementById('demo-plansza');
-      if (!dane) { p.classList.remove('on'); setTimeout(() => (p.style.display = 'none'), 450); return; }
-      const tytul = String(dane.tytul).replace('D',  OSLONA4 );
-      p.innerHTML =
-        '<div class="tytul">' + tytul +  OSLONA5  +
-        (dane.podtytul ? '<div class="podtytul">' + dane.podtytul +  OSLONA6  : '') +
-         OSLONA7  +
-        (dane.linie || []).map((l) => '<div class="linia">' + l +  OSLONA8 ).join('');
+      if (!dane) {
+        p.classList.remove('on');
+        setTimeout(() => { p.style.display = 'none'; }, 450);
+        return;
+      }
+      p.textContent = '';
+      const tytul = el('tytul');
+      const znak = String(dane.tytul);
+      const i = znak.indexOf('D');
+      if (i >= 0) {
+        tytul.appendChild(document.createTextNode(znak.slice(0, i)));
+        const em = document.createElement('em');
+        em.textContent = 'D';
+        tytul.appendChild(em);
+        tytul.appendChild(document.createTextNode(znak.slice(i + 1)));
+      } else {
+        tytul.textContent = znak;
+      }
+      p.appendChild(tytul);
+      if (dane.podtytul) p.appendChild(el('podtytul', dane.podtytul));
+      p.appendChild(el('kreska'));
+      for (const l of dane.linie || []) p.appendChild(el('linia', l));
       p.style.display = 'flex';
       requestAnimationFrame(() => p.classList.add('on'));
     },

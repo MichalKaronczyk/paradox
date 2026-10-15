@@ -198,6 +198,9 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
+      // Symulacja liczy sie w petli animacji okna — przegladarkowe
+      // ograniczanie w tle zatrzymaloby ja przy utracie skupienia.
+      backgroundThrottling: false,
     },
   });
 
@@ -298,6 +301,45 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
+
+/**
+ * Tryb nagrywania filmu demonstracyjnego.
+ *
+ * Prowadzi aplikacje przez scenariusz pokazu i zapisuje kolejne klatki.
+ * Skladanie pliku MP4 odbywa sie poza Electronem, w skrypcie wywolujacym.
+ */
+if (process.env.PARADOX_DEMO_VIDEO) {
+  const katalogKlatek = process.env.PARADOX_DEMO_VIDEO;
+  const fps = Number(process.env.PARADOX_DEMO_FPS ?? 8);
+
+  app.whenReady().then(() => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const run = async () => {
+      for (let i = 0; i < 300 && (!mainWindow || mainWindow.webContents.isLoading()); i++) {
+        await wait(100);
+      }
+      if (!mainWindow) {
+        process.stdout.write('DEMO_BLAD brak okna\n');
+        app.exit(1);
+        return;
+      }
+      mainWindow.focus();
+      await wait(1500);
+
+      const { nagraj, czasScenariusza } = await import('./demo');
+      process.stdout.write(`DEMO_START czas scenariusza ${czasScenariusza().toFixed(0)} s\n`);
+      const wynik = await nagraj(mainWindow, katalogKlatek, fps, (s) => process.stdout.write(`${s}\n`));
+      process.stdout.write(
+        `DEMO_GOTOWE ${JSON.stringify({ klatki: wynik.klatki, sekundy: +wynik.sekundy.toFixed(2), fps: +wynik.fps.toFixed(3) })}\n`
+      );
+      app.exit(0);
+    };
+    void run().catch((e: Error) => {
+      process.stdout.write(`DEMO_BLAD ${e.message}\n`);
+      app.exit(1);
+    });
+  });
+}
 
 /**
  * Tryb zrzutów ekranu.
