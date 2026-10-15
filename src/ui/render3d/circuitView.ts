@@ -389,11 +389,13 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
       const o = ctx.observables;
       const spec = getTopology(readCircuitParams(ctx.params).topology);
       const lines = [
-        `U źródła ${(o.vSrc ?? 0).toFixed(3)} V    I ${(o.iSrc ?? 0).toFixed(5)} A`,
-        `U wyjścia ${(o.vOut ?? 0).toFixed(3)} V    P ${(o.pTotal ?? 0).toFixed(4)} W`,
+        `U źródła ${(o.vSrc ?? 0).toFixed(3)} V`,
+        `I ${(o.iSrc ?? 0).toFixed(5)} A`,
+        `U wyjścia ${(o.vOut ?? 0).toFixed(3)} V`,
+        `P ${(o.pTotal ?? 0).toFixed(4)} W`,
       ];
-      if (spec.elements.includes('C1')) lines.push(`U na C1 ${(o.vC1 ?? 0).toFixed(3)} V    I ${(o.iC1 ?? 0).toFixed(5)} A`);
-      if (spec.elements.includes('L1')) lines.push(`I cewki ${(o.iL1 ?? 0).toFixed(5)} A    U ${(o.vL1 ?? 0).toFixed(3)} V`);
+      if (spec.elements.includes('C1')) lines.push(`C1 ${(o.vC1 ?? 0).toFixed(3)} V`);
+      if (spec.elements.includes('L1')) lines.push(`L1 ${(o.iL1 ?? 0).toFixed(5)} A`);
       return { big: `${(o.tms ?? 0).toFixed(2)} ms`, lines };
     },
     update: (ctx) => {

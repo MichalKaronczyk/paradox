@@ -43,12 +43,10 @@ export function MirrorPanel(): React.JSX.Element {
 
   return (
     <div className="scroll pad">
-      <div className="prose" style={{ marginBottom: 12 }}>
-        <h3>Porównanie alternatywnych modeli</h3>
+      <div className="prose" style={{ marginBottom: 14 }}>
         <p>
-          Wybierz założenie, które chcesz sprawdzić. PARADOX uruchomi <strong>drugi przebieg tego samego silnika</strong>{' '}
-          — z wylaczonym dokładnie tym prawem fizyki, które to założenie narusza — i pokaze, w którym momencie
-          oba światy przestaja być do siebie podobne.
+          Wybierz założenie do sprawdzenia. PARADOX policzy drugi przebieg tego samego silnika — bez prawa
+          fizyki, które to założenie narusza — i pokaże, kiedy oba światy się rozjeżdżają.
         </p>
       </div>
 
@@ -75,7 +73,7 @@ export function MirrorPanel(): React.JSX.Element {
           </div>
 
           <Chart
-            title={`${spec?.label ?? mirror.metric} — model poprawny vs model hipotezy`}
+            title={spec?.label ?? mirror.metric}
             unit={spec?.unit}
             series={[
               {
@@ -99,10 +97,15 @@ export function MirrorPanel(): React.JSX.Element {
             height={160}
           />
 
-          <div className="tiny" style={{ marginBottom: 10 }}>
-            <span className="okc">— ciągła</span> <span className="dim">model poprawny</span>
-            {'   '}
-            <span className="acc">- - przerywana</span> <span className="dim">model hipotezy</span>
+          <div className="legend" style={{ marginBottom: 12 }}>
+            <button className="on" style={{ cursor: 'default' }}>
+              <i style={{ background: 'var(--ok)' }} />
+              model poprawny
+            </button>
+            <button className="on" style={{ cursor: 'default' }}>
+              <i style={{ background: 'var(--accent)' }} />
+              model hipotezy
+            </button>
           </div>
 
           <div style={{ marginBottom: 10 }}>
@@ -163,10 +166,8 @@ export function MirrorPanel(): React.JSX.Element {
             </div>
           )}
 
-          <div className="tiny dim" style={{ marginTop: 12 }}>
-            Oba przebiegi policzyl ten sam integrator, na tym samym stanie początkowym. Jedyna różnica to
-            wyłączone prawo fizyczne odpowiadajace sprawdzanemu zalozeniu. Komentarz warstwy AI znajdziesz
-            w panelu rozmowy.
+          <div className="tiny dim" style={{ marginTop: 14 }}>
+            Ten sam integrator, ten sam stan początkowy. Jedyna różnica to wyłączone prawo fizyczne.
           </div>
         </div>
       )}

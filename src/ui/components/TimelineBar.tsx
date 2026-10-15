@@ -44,25 +44,24 @@ export function TimelineBar(): React.JSX.Element {
   return (
     <div className="timeline">
       <div className="tl-head">
-        <span className="label">Oś czasu</span>
         <span className="mono tiny dim">
-          ramka {cursor + 1} / {n}
+          {cursor + 1} / {n}
         </span>
-        <span className="spacer" />
-        <button className="btn sm" onClick={() => useApp.getState().rewind(Math.ceil(n * 0.1))} title="Cofnij o 10 % historii">
-          −10 %
-        </button>
-        <button className="btn sm" onClick={() => seekFrame(0)} title="Na początek">
-          Start
-        </button>
-        <button className="btn sm" onClick={() => seekFrame(n - 1)} title="Na koniec">
-          Teraz
-        </button>
         {!tl.atHead && (
           <span className="acc tiny" title="Jesteś w przeszłości. Uruchomienie symulacji utworzy nowa gałąź.">
-            przeszłość — wznowienie utworzy gałąź
+            wznowienie utworzy gałąź
           </span>
         )}
+        <span className="spacer" />
+        <button className="btn sm ghost" onClick={() => useApp.getState().rewind(Math.ceil(n * 0.1))} title="Cofnij o 10 % historii">
+          −10 %
+        </button>
+        <button className="btn sm ghost" onClick={() => seekFrame(0)} title="Na początek">
+          Początek
+        </button>
+        <button className="btn sm ghost" onClick={() => seekFrame(n - 1)} title="Na koniec">
+          Teraz
+        </button>
       </div>
 
       <div
@@ -113,18 +112,16 @@ export function TimelineBar(): React.JSX.Element {
           >
             <i className="dot" style={{ background: b.color }} />
             <span>{b.name}</span>
-            <span className="mono tiny dim">{b.frames.length}</span>
             {b.id !== tl.activeId && (
               <span
-                className="tiny"
-                style={{ color: compareBranchId === b.id ? 'var(--accent)' : 'var(--dim)' }}
+                style={{ color: compareBranchId === b.id ? 'var(--accent)' : 'var(--dim)', lineHeight: 1 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   setCompareBranch(compareBranchId === b.id ? null : b.id);
                 }}
-                title="Nałożenie tej gałęzi na wykresy"
+                title={compareBranchId === b.id ? 'Zdejmij z wykresów' : 'Nałóż tę gałąź na wykresy'}
               >
-                {compareBranchId === b.id ? 'porównywana' : 'porównaj'}
+                ⇄
               </span>
             )}
             {tl.branches.size > 1 && (

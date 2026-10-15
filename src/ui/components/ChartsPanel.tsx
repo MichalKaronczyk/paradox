@@ -35,11 +35,13 @@ export function ChartsPanel(): React.JSX.Element {
 
   return (
     <div className="scroll pad">
-      <div className="row" style={{ marginBottom: 8 }}>
-        <span className="label">Wybrane przebiegi</span>
+      <div className="row" style={{ marginBottom: 10 }}>
+        <span className="label" style={{ whiteSpace: 'nowrap' }}>
+          Przebiegi
+        </span>
         <span className="spacer" />
         <button className="btn sm ghost" onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Zwin listę' : `Wszystkie (${engine.world.metrics.length})`}
+          {showAll ? 'Zwiń' : `Wszystkie (${engine.world.metrics.length})`}
         </button>
         <button className="btn sm ghost" onClick={() => setChartMetrics([...engine.world.defaultChartMetrics])}>
           Domyślne

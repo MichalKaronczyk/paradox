@@ -335,12 +335,14 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
     overlay: (ctx) => {
       const o = ctx.observables;
       return {
-        big: `${o.sunUp > 0 ? 'DZIEŃ' : 'NOC'} · sol ${(o.sol ?? 0).toFixed(2)}`,
+        big: `${o.sunUp > 0 ? 'Dzień' : 'Noc'} · sol ${(o.sol ?? 0).toFixed(2)}`,
         lines: [
-          `pO2 ${(o.pO2 ?? 0).toFixed(2)} kPa    pCO2 ${(o.pCO2 ?? 0).toFixed(0)} Pa`,
-          `T ${(o.tempC ?? 0).toFixed(1)} C (zewn. ${(o.ambientC ?? 0).toFixed(0)} C)`,
-          `PV ${(o.solarKw ?? 0).toFixed(2)} kW   pobór ${(o.loadKw ?? 0).toFixed(2)} kW`,
-          `akumulator ${(o.batterySoC ?? 0).toFixed(1)} %   załoga ${(o.crewHealth ?? 0).toFixed(0)} %`,
+          `pO₂ ${(o.pO2 ?? 0).toFixed(2)} kPa`,
+          `pCO₂ ${(o.pCO2 ?? 0).toFixed(0)} Pa`,
+          `${(o.tempC ?? 0).toFixed(1)} °C`,
+          `PV ${(o.solarKw ?? 0).toFixed(1)} kW`,
+          `akumulator ${(o.batterySoC ?? 0).toFixed(0)} %`,
+          `załoga ${(o.crewHealth ?? 0).toFixed(0)} %`,
         ],
       };
     },

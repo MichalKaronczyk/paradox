@@ -3,6 +3,7 @@
 import React from 'react';
 import { scenarios, useApp, worlds } from '../store';
 import { fmtSimTime } from '../format';
+import { IconBack, IconPause, IconPlay, IconStep } from './Icons';
 
 const SPEEDS = [0.1, 0.25, 0.5, 1, 2, 4, 10];
 
@@ -21,10 +22,9 @@ export function TopBar(): React.JSX.Element {
   return (
     <div className="topbar">
       <div className="brand">
-        PARA<span>D</span>OX
-        <small>AI REALITY ENGINE</small>
+        <i />
+        PARADOX
       </div>
-      <div className="sep" />
 
       <select
         value={engine.world.id}
@@ -32,7 +32,7 @@ export function TopBar(): React.JSX.Element {
           const w = e.target.value;
           selectScenario(w, scenarios(w)[0].id);
         }}
-        style={{ width: 170 }}
+        style={{ width: 186, flex: 'none' }}
         title="Dziedzina nauki"
       >
         {worlds().map((w) => (
@@ -45,7 +45,7 @@ export function TopBar(): React.JSX.Element {
       <select
         value={engine.scenario.id}
         onChange={(e) => selectScenario(engine.world.id, e.target.value)}
-        style={{ width: 280 }}
+        style={{ width: 268, flex: 'none' }}
         title={engine.scenario.summary}
       >
         {scenarios(engine.world.id).map((s) => (
@@ -58,43 +58,51 @@ export function TopBar(): React.JSX.Element {
 
       <div className="sep" />
 
-      <button className={`btn icon ${running ? 'primary' : ''}`} onClick={toggleRunning} title="Start / pauza (Spacja)">
-        {running ? '||' : '>'}
-      </button>
-      <button className="btn icon" onClick={stepOnce} title="Jeden krok zapisu (Ctrl+Prawo)">
-        {'>|'}
-      </button>
-      <button className="btn icon" onClick={() => useApp.getState().rewind(1)} title="Cofnij jedna ramkę (Ctrl+Lewo)">
-        {'|<'}
-      </button>
+      <div className="transport">
+        <button onClick={() => useApp.getState().rewind(1)} title="Cofnij jedna ramkę (Ctrl+Lewo)">
+          <IconBack />
+        </button>
+        <button className={running ? 'on' : ''} onClick={toggleRunning} title="Start / pauza (Spacja)">
+          {running ? <IconPause /> : <IconPlay />}
+        </button>
+        <button onClick={stepOnce} title="Jeden krok zapisu (Ctrl+Prawo)">
+          <IconStep />
+        </button>
+      </div>
+
       <select
         value={speed}
         onChange={(e) => setSpeed(Number(e.target.value))}
-        style={{ width: 78 }}
+        style={{ width: 74, flex: 'none' }}
         title="Mnoznik tempa symulacji"
       >
         {SPEEDS.map((s) => (
           <option key={s} value={s}>
-            {s}x
+            {s}×
           </option>
         ))}
       </select>
 
-      <div className="mono muted" style={{ minWidth: 118 }} title="Czas symulacji">
+      <div className="clock" title="Czas symulacji">
         {fmtSimTime(engine.world.id, t)}
       </div>
 
-      <div className="sep" />
-      <button className="btn" onClick={() => fork()} title="Utwórz alternatywny przebieg od tej chwili (Ctrl+B)">
+      <div className="spacer" />
+
+      <button className="btn ghost" onClick={() => fork()} title="Utwórz alternatywny przebieg od tej chwili (Ctrl+B)">
         Nowa gałąź
       </button>
       <button className="btn ghost" onClick={resetScenario} title="Przywroc stan początkowy scenariusza (Ctrl+R)">
         Reset
       </button>
 
-      <div className="spacer" />
+      <div className="sep" />
 
-      <div className="muted tiny" style={{ maxWidth: 230, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <div
+        className="tiny dim"
+        title={name}
+        style={{ maxWidth: 170, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+      >
         {name}
         {dirty ? ' •' : ''}
       </div>

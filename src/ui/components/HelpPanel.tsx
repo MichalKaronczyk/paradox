@@ -66,18 +66,18 @@ export function HelpPanel(): React.JSX.Element {
 
         <h3>Bieżący świat: {engine.world.name}</h3>
         <p>{engine.world.summary}</p>
-        <p className="dim">
-          Dziedzina: {engine.world.discipline}. Krok całkowania: {engine.world.dt} s. Parametrów:{' '}
-          {engine.world.params.length}. Metryk: {engine.world.metrics.length}. Akcji: {engine.world.actions.length}.
-          Osi błędów poznawczych: {engine.world.misconceptions.length}.
-        </p>
-
-        <h3>Model obliczeniowy</h3>
         <p>
           {engine.world.id === 'mars'
             ? 'Układ równań różniczkowych bilansu masy i energii, całkowany metoda Rungego-Kutty 4. rzędu. Ciśnienia cząstkowe z równania Clapeyrona, fotosynteza limitowana zależnością Michaelisa-Menten, rozdział mocy według priorytetow urządzeń.'
             : 'Zmodyfikowana analiza węzłowa (MNA) rozwiązywana w każdym kroku czasowym. Elementy reaktancyjne w modelach towarzyszacych metody trapezów, elementy nieliniowe linearyzowane metoda Newtona-Raphsona z ograniczaniem napięcia na złączu.'}
         </p>
+        <p className="dim">
+          Dziedzina: {engine.world.discipline}. Krok całkowania: {engine.world.dt} s. Parametrów:{' '}
+          {engine.world.params.length}. Metryk: {engine.world.metrics.length}. Akcji: {engine.world.actions.length}.
+        </p>
+
+        <h3>Autorzy</h3>
+        <p className="dim">Michał K. · Alexander B.</p>
       </div>
     </div>
   );

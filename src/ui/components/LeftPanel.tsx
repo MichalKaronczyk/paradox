@@ -9,6 +9,7 @@ import React, { useMemo, useState } from 'react';
 import type { ActionSpec, ParamSpec, ParamValue } from '@core/types';
 import { useApp } from '../store';
 import { fmt, fmtDuration } from '../format';
+import { IconChevron } from './Icons';
 
 function Section({
   title,
@@ -25,14 +26,14 @@ function Section({
   return (
     <div className="section">
       <header onClick={() => setOpen(!open)}>
-        <span className="chev">{open ? '−' : '+'}</span>
+        <span className={`chev ${open ? 'open' : ''}`}>
+          <IconChevron />
+        </span>
         <span>{title}</span>
         {note && (
           <>
             <span className="spacer" />
-            <span className="mono" style={{ textTransform: 'none', letterSpacing: 0 }}>
-              {note}
-            </span>
+            <span className="mono tiny dim">{note}</span>
           </>
         )}
       </header>
@@ -46,30 +47,39 @@ function ParamControl({ spec }: { spec: ParamSpec }): React.JSX.Element {
   const setParam = useApp((s) => s.setParam);
   const [showHelp, setShowHelp] = useState(false);
 
-  const display = (): string => {
-    if (typeof value === 'boolean') return value ? 'tak' : 'nie';
-    if (typeof value === 'number') {
-      const step = spec.step ?? 1;
-      const prec = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
-      return `${fmt(value, prec)}${spec.unit ? ` ${spec.unit}` : ''}`;
-    }
-    const opt = spec.options?.find((o) => String(o.value) === String(value));
-    return opt?.label ?? String(value);
-  };
+  const numeric = spec.kind === 'number' || spec.kind === 'integer';
 
   return (
     <div className="param">
       <div className="row">
-        <span className="name" onClick={() => setShowHelp(!showHelp)} style={{ cursor: 'help' }} title="Kliknij, aby pokazać wyjaśnienie">
+        <span
+          className="name q"
+          onClick={() => setShowHelp(!showHelp)}
+          title="Kliknij, aby pokazać wyjaśnienie"
+        >
           {spec.label}
         </span>
-        <span className="value">{display()}</span>
+        {/* Wartosc liczbowa jest zarazem polem edycji — jedna kontrolka zamiast dwoch.
+            Listy i przelaczniki pokazuja swoj stan same, wiec nie powtarzamy go obok. */}
+        {numeric && (
+          <label className="num">
+            <input
+              type="number"
+              min={spec.min}
+              max={spec.max}
+              step={spec.step}
+              value={typeof value === 'number' ? value : 0}
+              onChange={(e) => setParam(spec.key, Number(e.target.value))}
+            />
+            {spec.unit && <span>{spec.unit}</span>}
+          </label>
+        )}
       </div>
 
       {spec.kind === 'boolean' && (
         <label className="toggle">
           <input type="checkbox" checked={value === true} onChange={(e) => setParam(spec.key, e.target.checked)} />
-          <span className="tiny muted">{value === true ? 'włączone' : 'wyłączone'}</span>
+          <span className="tiny dim">{value === true ? 'włączone' : 'wyłączone'}</span>
         </label>
       )}
 
@@ -83,26 +93,15 @@ function ParamControl({ spec }: { spec: ParamSpec }): React.JSX.Element {
         </select>
       )}
 
-      {(spec.kind === 'number' || spec.kind === 'integer') && (
-        <div className="row">
-          <input
-            type="range"
-            min={spec.min ?? 0}
-            max={spec.max ?? 100}
-            step={spec.step ?? (spec.kind === 'integer' ? 1 : 0.01)}
-            value={typeof value === 'number' ? value : 0}
-            onChange={(e) => setParam(spec.key, Number(e.target.value))}
-          />
-          <input
-            type="number"
-            min={spec.min}
-            max={spec.max}
-            step={spec.step}
-            value={typeof value === 'number' ? value : 0}
-            onChange={(e) => setParam(spec.key, Number(e.target.value))}
-            style={{ width: 78, flex: 'none' }}
-          />
-        </div>
+      {numeric && (
+        <input
+          type="range"
+          min={spec.min ?? 0}
+          max={spec.max ?? 100}
+          step={spec.step ?? (spec.kind === 'integer' ? 1 : 0.01)}
+          value={typeof value === 'number' ? value : 0}
+          onChange={(e) => setParam(spec.key, Number(e.target.value))}
+        />
       )}
 
       {showHelp && <div className="help">{spec.help}</div>}
@@ -132,11 +131,11 @@ function ActionButton({ spec }: { spec: ActionSpec }): React.JSX.Element {
   return (
     <div style={{ marginBottom: 6 }}>
       <button className="btn sm" onClick={() => setOpen(!open)} title={spec.description}>
-        {spec.label} {open ? '−' : '+'}
+        {spec.label} {open ? '×' : '…'}
       </button>
       {open && (
-        <div style={{ marginTop: 5, paddingLeft: 7, borderLeft: '1px solid var(--line)' }}>
-          <div className="help" style={{ marginBottom: 6 }}>
+        <div style={{ marginTop: 8, paddingLeft: 11, borderLeft: '2px solid var(--line)' }}>
+          <div className="tiny dim" style={{ marginBottom: 9 }}>
             {spec.description}
           </div>
           {spec.args.map((a) => (
@@ -196,27 +195,23 @@ function Objectives(): React.JSX.Element {
   void tick;
   const objectives = engine.objectives();
   if (!objectives.length) return <div className="empty">Scenariusz nie definiuje celow.</div>;
-  const done = objectives.filter((o) => o.achieved).length;
   return (
     <>
-      <div className="tiny dim" style={{ marginBottom: 6 }}>
-        Osiągnięte: {done} z {objectives.length}
-      </div>
       {objectives.map((o) => {
         const spec = engine.world.metrics.find((m) => m.key === o.spec.metric);
         const cls = o.achieved ? 'done' : o.met ? 'now' : '';
+        const hold =
+          o.spec.holdFor && !o.achieved
+            ? `${fmtDuration(engine.world.id, o.heldFor)} z ${fmtDuration(engine.world.id, o.spec.holdFor)}`
+            : null;
         return (
-          <div key={o.spec.id} className={`objective ${cls}`} title={spec?.description}>
-            <span className="mark">{o.achieved ? '[x]' : o.met ? '[~]' : '[ ]'}</span>
-            <span>
-              {o.spec.label}
-              {o.spec.holdFor && !o.achieved ? (
-                <span className="dim tiny">
-                  {' '}
-                  — utrzymane {fmtDuration(engine.world.id, o.heldFor)} z {fmtDuration(engine.world.id, o.spec.holdFor)}
-                </span>
-              ) : null}
-            </span>
+          <div
+            key={o.spec.id}
+            className={`objective ${cls}`}
+            title={hold ? `${spec?.description ?? ''}\n\nUtrzymane: ${hold}` : spec?.description}
+          >
+            <span className="mark" />
+            <span>{o.spec.label}</span>
             <span className="v">
               {fmt(o.value, spec?.precision ?? 2)} {spec?.unit}
             </span>

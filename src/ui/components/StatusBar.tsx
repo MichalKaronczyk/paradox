@@ -21,11 +21,14 @@ export function StatusBar(): React.JSX.Element {
   const provider = availableProviders().find((p) => p.id === settings.ai.providerId);
   const networkOff = !settings.ai.allowNetwork && settings.ai.providerId !== 'local';
 
+  // Szczegoly srodowiska nie zmieniaja sie w trakcie pracy — zostaja w podpowiedzi.
+  const env = `${isDesktop() ? 'Aplikacja desktopowa' : 'Przeglądarka'} · wersja ${appVersion()} · ${engine.timeline.frames.length} ramek`;
+
   return (
     <div className="statusbar">
-      <div className="cell">
-        <b>Stan</b>
-        <span className={running ? 'okc' : 'muted'}>{running ? 'praca' : 'pauza'}</span>
+      <div className="cell" title={env}>
+        <i className={`live ${running ? 'on' : ''}`} />
+        <span>{running ? 'praca' : 'pauza'}</span>
       </div>
       {strip.map((m) => {
         const v = o[m.key];
@@ -39,28 +42,18 @@ export function StatusBar(): React.JSX.Element {
           </div>
         );
       })}
-      <div className="cell">
-        <b>Gałęzie</b>
-        <span>{engine.timeline.branches.size}</span>
-      </div>
-      <div className="cell">
-        <b>Ramki</b>
-        <span>{engine.timeline.frames.length}</span>
-      </div>
+      {engine.timeline.branches.size > 1 && (
+        <div className="cell" title="Liczba alternatywnych przebiegów">
+          <b>Gałęzie</b>
+          <span>{engine.timeline.branches.size}</span>
+        </div>
+      )}
       <div className="cell" title={provider?.freeNote}>
         <b>AI</b>
         <span>
           {provider?.name ?? settings.ai.providerId}
-          {networkOff ? ' (sieć wyl.)' : ''}
+          {networkOff ? ' · bez sieci' : ''}
         </span>
-      </div>
-      <div className="cell">
-        <b>Tryb</b>
-        <span>{isDesktop() ? 'desktop' : 'przeglądarka'}</span>
-      </div>
-      <div className="cell">
-        <b>Wersja</b>
-        <span>{appVersion()}</span>
       </div>
     </div>
   );

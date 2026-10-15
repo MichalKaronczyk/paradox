@@ -164,22 +164,16 @@ export function AiPanel(): React.JSX.Element {
       <div className="chat-log" ref={logRef}>
         {conversation.length === 0 && (
           <div className="prose">
-            <h3>Rozmowa o symulacji</h3>
+            <h3>Zapytaj o to, co widzisz</h3>
             <p>
-              Pytaj o to, co widzisz. Warstwa AI dostaje <strong>rzeczywisty stan silnika</strong>: wartości metryk,
-              trendy policzone z historii ramek, listę zdarzeń i prawa fizyczne zapisane w modelu.
-            </p>
-            <p>
-              Każda liczba w odpowiedzi jest porównywana z silnikiem, a każdy proponowany eksperyment jest
-              sprawdzany względem dozwolonych parametrów i <strong>faktycznie przeliczany</strong>, żeby
-              przewidywany skutek także pochodzil z obliczeń.
+              Odpowiedzi powstają na podstawie rzeczywistego stanu silnika, a każda liczba w nich jest
+              sprawdzana względem obliczeń.
             </p>
             <p className="dim">
-              Aktywny tryb: {settings.ai.providerId === 'local' ? 'silnik lokalny (bez internetu)' : settings.ai.providerId}.{' '}
+              Tryb: {settings.ai.providerId === 'local' ? 'silnik lokalny, bez internetu' : settings.ai.providerId}.{' '}
               <span style={{ cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setPanel('settings')}>
-                Zmień w ustawieniach
+                Zmień
               </span>
-              .
             </p>
           </div>
         )}

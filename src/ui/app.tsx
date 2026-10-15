@@ -6,7 +6,7 @@
  * i tak potrzebna jest ramka animacji.
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp, type PanelId } from './store';
 import { TopBar } from './components/TopBar';
 import { LeftPanel } from './components/LeftPanel';
@@ -23,12 +23,16 @@ import { SettingsPanel } from './components/SettingsPanel';
 import { LogPanel } from './components/LogPanel';
 import { HelpPanel } from './components/HelpPanel';
 
-const TABS: { id: PanelId; label: string }[] = [
+/** Cztery panele uzywane na co dzien zostaja na wierzchu, reszta w menu. */
+const MAIN_TABS: { id: PanelId; label: string }[] = [
   { id: 'ai', label: 'Rozmowa' },
   { id: 'charts', label: 'Wykresy' },
   { id: 'metrics', label: 'Odczyty' },
-  { id: 'mirror', label: 'Lustro błędów' },
-  { id: 'generator', label: 'Generator' },
+  { id: 'mirror', label: 'Lustro' },
+];
+
+const MORE_TABS: { id: PanelId; label: string }[] = [
+  { id: 'generator', label: 'Generator misji' },
   { id: 'log', label: 'Dziennik' },
   { id: 'library', label: 'Biblioteka' },
   { id: 'settings', label: 'Ustawienia' },
@@ -59,6 +63,59 @@ function Panel({ id }: { id: PanelId }): React.JSX.Element {
   }
 }
 
+function Tabs(): React.JSX.Element {
+  const panel = useApp((s) => s.panel);
+  const setPanel = useApp((s) => s.setPanel);
+  const eventCount = useApp((s) => s.engine.timeline.events().length);
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  const extra = MORE_TABS.find((t) => t.id === panel);
+
+  return (
+    <div className="tabs">
+      {MAIN_TABS.map((t) => (
+        <button key={t.id} className={`tab ${panel === t.id ? 'active' : ''}`} onClick={() => setPanel(t.id)}>
+          {t.label}
+        </button>
+      ))}
+      {/* Aktywny panel z menu przejmuje nazwe przycisku — nic sie nie dubluje. */}
+      <div className="tab-more" ref={boxRef}>
+        <button className={`tab ${extra ? 'active' : ''}`} onClick={() => setOpen(!open)} title="Pozostałe panele">
+          {extra ? extra.label : 'Więcej'}
+          {!extra && eventCount > 0 && <span className="badge">{eventCount}</span>}
+        </button>
+        {open && (
+          <div className="menu">
+            {MORE_TABS.map((t) => (
+              <button
+                key={t.id}
+                className={panel === t.id ? 'active' : ''}
+                onClick={() => {
+                  setPanel(t.id);
+                  setOpen(false);
+                }}
+              >
+                {t.label}
+                {t.id === 'log' && eventCount > 0 && <span className="badge">{eventCount}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Toasts(): React.JSX.Element {
   const toasts = useApp((s) => s.toasts);
   const dismiss = useApp((s) => s.dismissToast);
@@ -75,8 +132,6 @@ function Toasts(): React.JSX.Element {
 
 export function App(): React.JSX.Element {
   const panel = useApp((s) => s.panel);
-  const setPanel = useApp((s) => s.setPanel);
-  const eventCount = useApp((s) => s.engine.timeline.events().length);
   const tick = useApp((s) => s.tick);
   void tick;
 
@@ -165,14 +220,7 @@ export function App(): React.JSX.Element {
           <TimelineBar />
         </div>
         <div className="col right">
-          <div className="tabs">
-            {TABS.map((t) => (
-              <button key={t.id} className={`tab ${panel === t.id ? 'active' : ''}`} onClick={() => setPanel(t.id)}>
-                {t.label}
-                {t.id === 'log' && eventCount > 0 && <span className="badge">{eventCount}</span>}
-              </button>
-            ))}
-          </div>
+          <Tabs />
           <Panel id={panel} />
         </div>
       </div>

@@ -28,7 +28,7 @@ function MetricRow({ spec }: { spec: MetricSpec }): React.JSX.Element {
       style={{ cursor: 'pointer' }}
     >
       <span className="m-name">
-        {onChart ? '▪ ' : ''}
+        {onChart && <i className="on-chart" />}
         {spec.label}
       </span>
       <span className="m-val">

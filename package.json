@@ -4,8 +4,7 @@
   "version": "1.0.0",
   "description": "PARADOX — AI Reality Engine. Nauka przedmiotow scislych przez deterministyczne symulacje 3D i AI.",
   "author": {
-    "name": "Yewa",
-    "email": "yewa@paradox.local"
+    "name": "Michał K., Alexander B."
   },
   "license": "MIT",
   "private": true,
@@ -49,7 +48,7 @@
   "build": {
     "appId": "eu.paradox.realityengine",
     "productName": "PARADOX",
-    "copyright": "Copyright (c) 2026 Yewa",
+    "copyright": "Copyright (c) 2026 Michał K., Alexander B.",
     "directories": {
       "output": "release",
       "buildResources": "assets"

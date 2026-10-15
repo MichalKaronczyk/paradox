@@ -49,13 +49,10 @@ export function GeneratorPanel(): React.JSX.Element {
 
   return (
     <div className="scroll pad">
-      <div className="prose" style={{ marginBottom: 12 }}>
-        <h3>Generator misji</h3>
+      <div className="prose" style={{ marginBottom: 14 }}>
         <p>
-          Opisz zadanie zwyklym jezykiem. System zamieni opis na konfiguracje scenariusza, ale wyłącznie
-          w granicach <strong>zatwierdzonych komponentów</strong>: istniejacych parametrów, ich dopuszczalnych
-          zakresów, istniejacych metryk i akcji. Wszystko, czego nie da się odwzorowac, zostanie odrzucone
-          i wypisane poniżej.
+          Opisz zadanie zwyklym jezykiem. System zbuduje z niego scenariusz, ale tylko z komponentów
+          zatwierdzonych w danym świecie. Co odrzucil — wypisze poniżej.
         </p>
       </div>
 
@@ -66,12 +63,12 @@ export function GeneratorPanel(): React.JSX.Element {
         style={{ minHeight: 76, marginBottom: 8 }}
       />
       <div className="row" style={{ marginBottom: 10 }}>
-        <select value={hint} onChange={(e) => setHint(e.target.value as 'auto' | 'mars' | 'circuits')} style={{ width: 160 }}>
+        <select value={hint} onChange={(e) => setHint(e.target.value as 'auto' | 'mars' | 'circuits')}>
           <option value="auto">Rozpoznaj świat sam</option>
           <option value="mars">Kolonia marsjańska</option>
           <option value="circuits">Laboratorium obwodów</option>
         </select>
-        <button className="btn primary" onClick={() => void generate()} disabled={busy || !prompt.trim()}>
+        <button className="btn primary" style={{ flex: 'none' }} onClick={() => void generate()} disabled={busy || !prompt.trim()}>
           {busy ? 'Generowanie...' : 'Zbuduj misję'}
         </button>
         <span className="tiny dim">

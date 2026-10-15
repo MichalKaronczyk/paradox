@@ -30,6 +30,7 @@ export function Viewport(): React.JSX.Element {
   const [legend, setLegend] = useState<string[]>([]);
   const [hint, setHint] = useState('');
   const [alarms, setAlarms] = useState<string[]>([]);
+  const [showLegend, setShowLegend] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -112,10 +113,12 @@ export function Viewport(): React.JSX.Element {
       ) : (
         <>
           <div className="vp-overlay">
-            <div className="big mono">{overlay.big}</div>
-            {overlay.lines.map((l, i) => (
-              <div key={i}>{l}</div>
-            ))}
+            <div className="big">{overlay.big}</div>
+            <div className="vp-chips">
+              {overlay.lines.map((l, i) => (
+                <span key={i}>{l}</span>
+              ))}
+            </div>
           </div>
           {alarms.length > 0 && (
             <div className="vp-alarm">
@@ -124,12 +127,24 @@ export function Viewport(): React.JSX.Element {
               ))}
             </div>
           )}
-          <div className="vp-legend">
-            {legend.map((l, i) => (
-              <div key={i}>{l}</div>
-            ))}
+          {/* Objasnienie widoku jest potrzebne raz — domyslnie schowane pod przyciskiem. */}
+          <div className="vp-info">
+            <button
+              className={showLegend ? 'on' : ''}
+              onClick={() => setShowLegend(!showLegend)}
+              title={showLegend ? 'Ukryj objaśnienie widoku' : 'Co widać na tym widoku?'}
+            >
+              ?
+            </button>
+            {showLegend && (
+              <div className="vp-legend">
+                {legend.map((l, i) => (
+                  <div key={i}>{l}</div>
+                ))}
+                <div className="hint">{hint}</div>
+              </div>
+            )}
           </div>
-          <div className="vp-hint">{hint}</div>
         </>
       )}
     </div>

@@ -1,7 +1,7 @@
 # PARADOX — AI Reality Engine
 ## Zadanie techniczne 2026 — dokument nadrzędny
 
-Wersja: 1.0.0 · Status: **zrealizowane** · Autor: Yewa
+Wersja: 1.0.0 · Status: **zrealizowane** · Autorzy: Michał K., Alexander B.
 
 ---
 
