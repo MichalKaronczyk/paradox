@@ -100,11 +100,24 @@ export class SimulationEngine {
     const spec = this.world.params.find((p) => p.key === key);
     if (!spec) throw new Error(`Nieznany parametr: ${key}`);
     this.timeline.active.params[key] = coerceParam(value, spec.kind, spec.min, spec.max);
+    this.rebaseCurrentFrame();
     this.timeline.log({
       t: this.state.t,
       kind: 'action',
       text: `Parametr ${spec.label} = ${formatValue(this.timeline.active.params[key], spec.unit)}`,
     });
+  }
+
+  /**
+   * Po zmianie parametrow wielkosci algebraiczne w biezacej ramce moga byc
+   * niespojne z nowymi wartosciami. Swiat, ktory tego wymaga, przelicza je
+   * przez `rebase`; dla pozostalych jest to operacja pusta.
+   */
+  private rebaseCurrentFrame(): void {
+    if (!this.world.rebase) return;
+    const frame = this.timeline.currentFrame;
+    frame.state = this.world.rebase(frame.state, this.params);
+    frame.observables = this.world.observe(frame.state, this.params);
   }
 
   setParams(patch: Record<string, ParamValue>): void {
@@ -122,8 +135,8 @@ export class SimulationEngine {
     const res = this.world.applyAction(this.state, this.params, action);
     this.timeline.active.params = res.params;
     const frame = this.timeline.currentFrame;
-    frame.state = res.state;
-    frame.observables = this.world.observe(res.state, res.params);
+    frame.state = this.world.rebase ? this.world.rebase(res.state, res.params) : res.state;
+    frame.observables = this.world.observe(frame.state, res.params);
     this.timeline.log({ t: res.state.t, kind: 'action', text: res.message });
     return res.message;
   }
@@ -328,7 +341,9 @@ export function runCounterfactual(
 ): { t: number; o: Observables }[] {
   const steps = Math.max(1, Math.ceil(duration / dt));
   const every = Math.max(1, Math.floor(steps / samples));
-  let s = cloneState(startState);
+  // Stan wejsciowy mogl powstac przy innych parametrach — wielkosci
+  // algebraiczne trzeba wyznaczyc na nowo, zanim ruszymy z calkowaniem.
+  let s = world.rebase ? world.rebase(cloneState(startState), params) : cloneState(startState);
   const out: { t: number; o: Observables }[] = [{ t: s.t, o: world.observe(s, params) }];
   for (let i = 0; i < steps; i++) {
     s = world.step(s, params, dt);

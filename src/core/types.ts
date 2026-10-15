@@ -177,6 +177,18 @@ export interface WorldModule {
   ): { state: SimState; params: ParamBag; message: string };
   /** Krotki, czytelny opis stanu dla warstwy AI (bez liczb zmyslanych). */
   describe(state: SimState, params: ParamBag, o: Observables): string;
+
+  /**
+   * Przeliczenie wielkosci algebraicznych po zmianie parametrow.
+   *
+   * Czesc swiatow trzyma w stanie wielkosci, ktore nie sa niezalezne —
+   * wynikaja z biezacych parametrow (np. prad kondensatora zalezy od
+   * pojemnosci, a napiecie na cewce od indukcyjnosci). Po zmianie
+   * parametru takie wielkosci trzeba wyznaczyc na nowo, zachowujac
+   * jedynie zmienne ciagle. Swiaty, w ktorych caly stan jest calkowany,
+   * moga pominac te metode.
+   */
+  rebase?(state: SimState, params: ParamBag): SimState;
 }
 
 export type ParamValue = number | boolean | string;

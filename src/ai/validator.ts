@@ -19,6 +19,17 @@ import type {
 } from '@core/types';
 import { num } from './context';
 
+/**
+ * Formatowanie liczby w tekscie pokazywanym uzytkownikowi.
+ *
+ * W promptach do modelu uzywamy kropki dziesietnej (jednoznaczna dla maszyny),
+ * ale wszystko, co trafia na ekran, musi byc zapisane po polsku — tak samo
+ * jak w pozostalych panelach aplikacji.
+ */
+function pl(value: number, precision: number): string {
+  return num(value, precision).replace('.', ',');
+}
+
 export interface RawCitation {
   metric: string;
   value: number;
@@ -89,7 +100,7 @@ export function substitutePlaceholders(
   const out = text.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_match, key: string) => {
     if (key in values) {
       substituted++;
-      return `${num(values[key], precisions[key] ?? 3)} ${units[key] ?? ''}`.trim();
+      return `${pl(values[key], precisions[key] ?? 3)} ${units[key] ?? ''}`.trim();
     }
     unknown.push(key);
     return `[nieznana metryka: ${key}]`;
@@ -141,7 +152,7 @@ export function validateResponse(
   if (corrections.length) {
     const lines = corrections.map(
       (c) =>
-        `  • ${c.metric}: model podal ${Number.isFinite(c.claimed) ? num(c.claimed, 3) : 'wartosc nieliczbowa'}, silnik liczy ${num(c.actual, 3)} ${c.unit}`
+        `  • ${c.metric}: model podal ${Number.isFinite(c.claimed) ? pl(c.claimed, 3) : 'wartosc nieliczbowa'}, silnik liczy ${pl(c.actual, 3)} ${c.unit}`
     );
     text += `\n\n[Walidacja] Skorygowano ${corrections.length} wartosc(i) wzgledem silnika:\n${lines.join('\n')}`;
   }
@@ -253,8 +264,10 @@ export function validateExperiment(
     const rel = Math.abs(a) > 1e-12 ? (delta / Math.abs(a)) * 100 : NaN;
     predicted =
       `Przewidywanie silnika po ${formatHorizon(world.id, horizon)}: ` +
-      `${spec?.label ?? focus} ${num(a, spec?.precision ?? 3)} -> ${num(b, spec?.precision ?? 3)} ${spec?.unit ?? ''}` +
-      (Number.isFinite(rel) ? ` (zmiana ${delta >= 0 ? '+' : ''}${num(delta, spec?.precision ?? 3)}, ${rel >= 0 ? '+' : ''}${rel.toFixed(1)} %).` : '.');
+      `${spec?.label ?? focus} ${pl(a, spec?.precision ?? 3)} -> ${pl(b, spec?.precision ?? 3)} ${spec?.unit ?? ''}` +
+      (Number.isFinite(rel)
+        ? ` (zmiana ${delta >= 0 ? '+' : ''}${pl(delta, spec?.precision ?? 3)}, ${rel >= 0 ? '+' : ''}${rel.toFixed(1).replace('.', ',')} %).`
+        : '.');
   } catch (err) {
     predicted = `Nie udalo sie przeliczyc skutku: ${(err as Error).message}`;
   }

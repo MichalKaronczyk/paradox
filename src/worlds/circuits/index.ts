@@ -285,7 +285,7 @@ const misconceptions: MisconceptionAxis[] = [
     id: 'capacitor-instant',
     label: 'Kondensator laduje sie natychmiast',
     claim: 'Po zamknieciu obwodu kondensator od razu ma napiecie zrodla.',
-    reality: 'Napiecie narasta wykladniczo: u(t) = U*(1 - e^(-t/RC)). Po jednej stalej czasowej to dopiero 63 % wartosci koncowej.',
+    reality: 'Napiecie narasta wykladniczo: u(t) = U*(1 - e^(-t/RC)). Po jednej stalej czasowej to dopiero 63 % wartosci koncowej. Model hipotezy pomija ograniczenie pradu ladowania przez rezystancje szeregowa, przez co stala czasowa jest dwiescie razy krotsza.',
     focusMetric: 'vC1',
     patch: (f) => ({ ...f, capacitor_instant: true }),
   },
@@ -472,6 +472,40 @@ function step(s: SimState, paramBag: ParamBag, dt: number): SimState {
   };
 }
 
+/**
+ * Przeliczenie wielkosci algebraicznych po zmianie parametrow.
+ *
+ * W obwodzie niezalezne sa tylko napiecia kondensatorow i prady cewek —
+ * to wielkosci ciagle, ktore nie moga zmienic sie skokowo. Wszystko inne
+ * (potencjaly wezlow, prady galezi, napiecia na cewkach) wynika z biezacej
+ * topologii i wartosci elementow. Po zmianie np. indukcyjnosci stare
+ * wartosci w modelach towarzyszacych byly obliczone dla innego elementu
+ * i prowadzilyby do bezsensownych wynikow — dlatego wyznaczamy je od nowa.
+ */
+function rebase(s: SimState, paramBag: ParamBag): SimState {
+  const { net, p } = buildNetlist(paramBag);
+  const prev = stateToReactive(s);
+  const held: ReactiveState = { v: {}, i: {} };
+  for (const c of net.components) {
+    if (c.kind === 'C' && `${c.id}` in prev.v) held.v[c.id] = prev.v[c.id];
+    if (c.kind === 'L' && `${c.id}` in prev.i) held.i[c.id] = prev.i[c.id];
+  }
+  const { result, next } = instantaneousSolve(net, s.t, held);
+  const vars: Record<string, number> = { ...s.vars };
+  for (const k of Object.keys(vars)) {
+    if (k.startsWith(RV) || k.startsWith(RI)) delete vars[k];
+  }
+  writeReactive(vars, next);
+  vars.iterations = result.iterations;
+  vars.converged = result.converged ? 1 : 0;
+  return {
+    t: s.t,
+    step: s.step,
+    vars,
+    modes: { fuse: p.fuseCurrentA, rated: p.resistorRatedW, capRated: p.capRatedV },
+  };
+}
+
 function observe(s: SimState, paramBag: ParamBag): Observables {
   const p = readCircuitParams(paramBag);
   const spec = getTopology(p.topology);
@@ -646,4 +680,5 @@ export const circuitsWorld: WorldModule = {
   observe,
   applyAction,
   describe,
+  rebase,
 };

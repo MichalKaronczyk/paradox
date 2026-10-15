@@ -137,9 +137,26 @@ function equalise(p: CircuitParams, flags: ParamBag): CircuitParams {
   return { ...p, r1: mean, r2: mean, r3: mean };
 }
 
-/** Blad poznawczy "kondensator laduje sie natychmiast". */
-function capacitance(p: CircuitParams, flags: ParamBag): number {
-  return mc(flags, 'capacitor_instant') ? 1e-12 : p.c1uF * 1e-6;
+/**
+ * Pojemnosc kondensatora. Nie podlega zadnej osi bledu — zmiana samej
+ * pojemnosci zmienialaby takze energie zgromadzona w elemencie, co
+ * zafalszowaloby porownanie.
+ */
+function capacitance(p: CircuitParams, _flags: ParamBag): number {
+  return p.c1uF * 1e-6;
+}
+
+/**
+ * Blad poznawczy "kondensator laduje sie natychmiast".
+ *
+ * O szybkosci ladowania decyduje stala czasowa tau = R*C, czyli ograniczenie
+ * pradu przez rezystancje szeregowa. Uczen, ktory zaklada natychmiastowe
+ * ladowanie, w praktyce pomija to ograniczenie — dlatego model hipotezy
+ * dostaje rezystancje dwiescie razy mniejsza. Pojemnosc pozostaje bez zmian,
+ * wiec energia koncowa w kondensatorze jest w obu modelach taka sama.
+ */
+function chargingResistance(r: number, flags: ParamBag): number {
+  return mc(flags, 'capacitor_instant') ? Math.max(0.5, r / 200) : r;
 }
 
 /** Blad poznawczy "cewka to zwykly drut". */
@@ -205,7 +222,7 @@ export const TOPOLOGIES: TopologySpec[] = [
       components: [
         src(p, 'in', '0'),
         { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
-        { kind: 'R', id: 'R1', a: 'n1', b: 'out', r: p.r1, ratedW: p.resistorRatedW, label: 'R1' },
+        { kind: 'R', id: 'R1', a: 'n1', b: 'out', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },
         ...currentDrain(flags, 'R1', p.r1, 'n1', 'out'),
         { kind: 'C', id: 'C1', a: 'out', b: '0', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
       ],
@@ -261,7 +278,7 @@ export const TOPOLOGIES: TopologySpec[] = [
       components: [
         src(p, 'in', '0'),
         { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
-        { kind: 'R', id: 'R1', a: 'n1', b: 'n2', r: p.r1, ratedW: p.resistorRatedW, label: 'R1' },
+        { kind: 'R', id: 'R1', a: 'n1', b: 'n2', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },
         { kind: 'L', id: 'L1', a: 'n2', b: 'out', l: inductance(p, flags), label: 'L1' },
         { kind: 'C', id: 'C1', a: 'out', b: '0', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
       ],
@@ -289,8 +306,11 @@ export const TOPOLOGIES: TopologySpec[] = [
     elements: ['V1', 'SW1', 'LAMP1', 'LAMP2'],
     build: (p, flags) => {
       const seriesHypothesis = mc(flags, 'parallel_adds_resistance');
+      // Rownolegle zarowki to najlepsze miejsce na konfrontacje zalozenia
+      // "bateria daje staly prad": tutaj obciazenie zmienia sie jawnie.
+      const rNominal = p.rSource + p.lampResistance / 2;
       const base: Component[] = [
-        src(p, 'in', '0'),
+        maybeCurrentSource(p, flags, 'in', '0', rNominal),
         { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
       ];
       if (seriesHypothesis) {
@@ -423,7 +443,7 @@ export const TOPOLOGIES: TopologySpec[] = [
           label: 'Zrodlo',
         },
         { kind: 'C', id: 'C1', a: 'in', b: 'out', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
-        { kind: 'R', id: 'R1', a: 'out', b: '0', r: p.r1, ratedW: p.resistorRatedW, label: 'R1' },
+        { kind: 'R', id: 'R1', a: 'out', b: '0', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },
       ],
     }),
     layout: {

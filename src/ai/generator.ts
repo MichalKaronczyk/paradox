@@ -35,10 +35,14 @@ export interface GenerationResult {
 // Narzedzia jezykowe
 // ---------------------------------------------------------------------------
 
+/**
+ * Rdzenie polskich liczebnikow w formach, ktore pojawiaja sie w opisach misji:
+ * "szescioosobowa zaloga", "z siedmioma osobami", "trzech astronautow".
+ */
 const WORD_NUMBERS: Record<string, number> = {
-  jedn: 1, dwu: 2, dwo: 2, trzy: 3, trzech: 3, czter: 4, piec: 5, pieci: 5,
+  jedn: 1, dwu: 2, dwo: 2, trzy: 3, trzem: 3, trzech: 3, czter: 4, piec: 5, pieci: 5,
   szesc: 6, szesci: 6, siedmi: 7, siedem: 7, osmi: 8, osiem: 8, dziewieci: 9,
-  dziesiec: 10, dziesieci: 10,
+  dziesiec: 10, dziesieci: 10, jedenast: 11, dwunast: 12,
 };
 
 /** Normalizacja: male litery, bez polskich znakow diakrytycznych. */
@@ -89,7 +93,12 @@ const RULES: ExtractRule[] = [
     worldId: 'mars', param: 'crew', label: 'liczebnosc zalogi',
     extract: (t) =>
       findNumber(t, [/(\d+)[\s-]*(?:osob|ludzi|czlonkow|astronaut|kolonist)/]) ??
-      findWordNumber(t, /\b(\w+?)osobow/),
+      // "szescioosobowa zaloga"
+      findWordNumber(t, /\b(\w+?)osobow/) ??
+      // "z siedmioma osobami", "z trzema astronautami"
+      findWordNumber(t, /\b(\w+?(?:oma|ema))\s+(?:osob|ludz|astronaut|kolonist|czlonk)/) ??
+      // "trzech astronautow", "pieciu kolonistow"
+      findWordNumber(t, /\b(\w+?(?:ech|iu|u))\s+(?:osob|ludz|astronaut|kolonist|czlonk)/),
   },
   {
     worldId: 'mars', param: 'habitatVolume', label: 'kubatura habitatu',
@@ -209,19 +218,41 @@ const RULES: ExtractRule[] = [
   },
 ];
 
+const MARS_WORDS = [
+  'mars', 'marsjan', 'kolonia', 'kolonii', 'habitat', 'tlen', 'zaloga', 'zalogi',
+  'astronaut', 'sol ', 'sola', 'soli', 'solach', 'regolit', 'skafand', 'burza pylowa',
+  'co2', 'dwutlenek', 'szklarni', 'uprawa', 'upraw', 'panel', 'kosmic', 'baza',
+  'podtrzymywania zycia', 'isru', 'sabatier', 'elektroliz', 'atmosfer', 'cisnienie czastkowe',
+];
+
+const CIRCUIT_WORDS = [
+  'obwod', 'obwodu', 'prad', 'napiec', 'rezystor', 'opornik', 'rezystancj', 'kondensator',
+  'pojemnos', 'cewk', 'indukcyj', 'dioda', 'diod', 'zarow', 'kirchhoff', 'ohm', ' om',
+  'volt', 'wolt', 'amper', 'prostown', 'rezonans', 'bateri', 'filtr', 'rlc', 'schemat',
+  'dzielnik', 'oczko', 'oczka', 'zrodlo', 'zrodla', 'lacznik', 'mostek', 'tetnien',
+  'gornoprzepust', 'dolnoprzepust', 'sinusoid', 'stala czasowa', 'tau',
+];
+
+/**
+ * Rozpoznanie swiata.
+ *
+ * Oprocz slow kluczowych liczy sie, ile regul ekstrakcji danego swiata
+ * faktycznie cos znalazlo w tekscie — to mocniejszy sygnal niz pojedyncze
+ * slowo, bo oznacza, ze opis zawiera wielkosci charakterystyczne dla tej
+ * dziedziny.
+ */
 function detectWorld(text: string, hint?: string): WorldModule {
   if (hint && hasWorld(hint)) return getWorld(hint);
-  const marsScore = countMatches(text, [
-    'mars', 'kolonia', 'habitat', 'tlen', 'zaloga', 'astronaut', 'sol ', 'solach',
-    'regolit', 'skafand', 'burza pylowa', 'co2', 'szklarni', 'panel', 'kosmic',
-  ]);
-  const circScore = countMatches(text, [
-    'obwod', 'prad', 'napiec', 'rezystor', 'opornik', 'kondensator', 'cewk', 'dioda',
-    'zarow', 'kirchhoff', 'ohm', 'volt', 'wolt', 'amper', 'prostown', 'rezonans', 'bateri',
-  ]);
+
+  const ruleHits = (worldId: string): number =>
+    RULES.filter((r) => r.worldId === worldId && r.extract(text) !== null).length;
+
+  const marsScore = countMatches(text, MARS_WORDS) * 2 + ruleHits('mars');
+  const circScore = countMatches(text, CIRCUIT_WORDS) * 2 + ruleHits('circuits');
+
   if (circScore > marsScore) return getWorld('circuits');
   if (marsScore > 0) return getWorld('mars');
-  // Brak sygnalu — bierzemy pierwszy zarejestrowany swiat.
+  // Brak jakiegokolwiek sygnalu — bierzemy pierwszy zarejestrowany swiat.
   return listWorlds()[0];
 }
 

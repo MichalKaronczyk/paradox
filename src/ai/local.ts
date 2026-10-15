@@ -13,9 +13,12 @@
 
 import type { SimulationEngine } from '@core/engine';
 import type { MetricSpec, SimEvent } from '@core/types';
-import { buildContext, num, type MetricReading, type SimContext } from './context';
+import { buildContext, num as rawNum, type MetricReading, type SimContext } from './context';
 import { knowledgeFor, matchTopics } from './knowledge';
 import type { RawAiResponse, RawExperiment } from './validator';
+
+/** Liczba w zapisie polskim — tekst lokalnego silnika trafia wprost na ekran. */
+const num = (x: number, precision = 3): string => rawNum(x, precision).replace('.', ',');
 
 export interface Diagnosis {
   metric: MetricReading;

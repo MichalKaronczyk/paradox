@@ -188,6 +188,11 @@ export function partialPressure(mass: number, molarMass: number, T: number, V: n
 /**
  * Cisnienie pary nasyconej nad woda [Pa] — wzor Magnusa-Tetensa.
  * Powyzej tej wartosci para wykrapla sie samoczynnie na przegrodach.
+ *
+ * Dokladnosc lepsza niz 1 % w zakresie okolo -40..+50 C, czyli w calym
+ * zakresie temperatur, w jakim moze pracowac habitat. Poza tym zakresem
+ * (np. przy 100 C) wzor zawyza wynik o kilka procent — nie ma to jednak
+ * znaczenia dla modelu, bo takie temperatury sa odciete w `clampVector`.
  */
 export function saturationVaporPressure(T: number): number {
   const tc = T - 273.15;
