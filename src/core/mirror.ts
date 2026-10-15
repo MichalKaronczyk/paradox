@@ -128,7 +128,9 @@ export function runMirror(
   const spec = world.metrics.find((m) => m.key === metric);
   const unit = spec?.unit ?? '';
   const prec = spec?.precision ?? 2;
-  const fin = (x: number) => (Number.isFinite(x) ? x.toFixed(prec) : '—');
+  /** Zapis liczby zgodny z polska konwencja — werdykt trafia wprost na ekran. */
+  const fin = (x: number) => (Number.isFinite(x) ? x.toFixed(prec).replace('.', ',') : '—');
+  const pct = (x: number, d = 1) => x.toFixed(d).replace('.', ',');
 
   const verdict: string[] = [];
   verdict.push(`Hipoteza: ${axis.claim}`);
@@ -136,18 +138,22 @@ export function runMirror(
   if (divergenceTime === null) {
     verdict.push(
       `W tym scenariuszu oba modele daja praktycznie ten sam przebieg ${spec?.label ?? metric} ` +
-        `(roznica max ${(maxRel * 100).toFixed(2)} %, prog ${(threshold * 100).toFixed(0)} %). ` +
+        `(roznica maksymalnie ${pct(maxRel * 100, 2)} %, prog ${pct(threshold * 100, 0)} %). ` +
         `Zalozenie nie jest tutaj rozstrzygalne — zmien warunki poczatkowe, zeby je przetestowac.`
     );
   } else {
+    const elapsed = divergenceTime - (truthRun[0]?.t ?? 0);
     verdict.push(
-      `Modele rozjezdzaja sie po ${formatDur(divergenceTime - (truthRun[0]?.t ?? 0))} ` +
-        `(prog ${(threshold * 100).toFixed(0)} % roznicy wzglednej).`
+      elapsed <= 0
+        ? `Modele rozjezdzaja sie natychmiast, od pierwszej policzonej chwili ` +
+          `(prog ${pct(threshold * 100, 0)} % roznicy wzglednej).`
+        : `Modele rozjezdzaja sie po ${formatDur(elapsed)} ` +
+          `(prog ${pct(threshold * 100, 0)} % roznicy wzglednej).`
     );
     verdict.push(
       `Na koncu okna: model poprawny ${fin(lastTruth[metric])} ${unit}, ` +
         `model hipotezy ${fin(lastHypo[metric])} ${unit} — roznica ${fin(Math.abs((lastTruth[metric] ?? 0) - (lastHypo[metric] ?? 0)))} ${unit} ` +
-        `(${(maxRel * 100).toFixed(1)} % maksymalnie).`
+        `(${pct(maxRel * 100)} % maksymalnie).`
     );
   }
   if (sideEffects.length) {
@@ -156,7 +162,7 @@ export function runMirror(
         sideEffects
           .map((e) => {
             const ms = world.metrics.find((m) => m.key === e.metric);
-            return `${ms?.label ?? e.metric} (${(e.relDiff * 100).toFixed(0)} %)`;
+            return `${ms?.label ?? e.metric} (${pct(e.relDiff * 100, 0)} %)`;
           })
           .join(', ') +
         '.'
@@ -179,8 +185,10 @@ export function runMirror(
 }
 
 function formatDur(s: number): string {
-  if (s < 90) return `${s.toFixed(1)} s`;
-  if (s < 5400) return `${(s / 60).toFixed(1)} min`;
-  if (s < 2 * 86400) return `${(s / 3600).toFixed(1)} h`;
-  return `${(s / 86400).toFixed(2)} dni`;
+  const n = (x: number, d: number) => x.toFixed(d).replace('.', ',');
+  if (s < 1) return `${n(s * 1000, 1)} ms`;
+  if (s < 90) return `${n(s, 2)} s`;
+  if (s < 5400) return `${n(s / 60, 1)} min`;
+  if (s < 2 * 86400) return `${n(s / 3600, 1)} h`;
+  return `${n(s / 86400, 2)} dni`;
 }
