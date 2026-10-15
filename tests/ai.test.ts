@@ -41,15 +41,15 @@ describe('kontekst przekazywany do AI', () => {
     expect(ctx.metrics.length).toBe(marsWorld.metrics.length);
     const pO2 = ctx.metrics.find((m) => m.key === 'pO2')!;
     expect(pO2.value).toBeCloseTo(e.observables.pO2, 9);
-    expect(['rosnie', 'maleje', 'stabilne']).toContain(pO2.trend);
+    expect(['rośnie', 'maleje', 'stabilne']).toContain(pO2.trend);
     expect(pO2.safe).toEqual([16, 30]);
   });
 
   it('prompt zawiera parametry, akcje i prawa fizyczne', () => {
     const e = marsEngine();
     const prompt = contextToPrompt(buildContext(e));
-    expect(prompt).toContain('PARAMETRY, KTORE MOZNA ZMIENIC');
-    expect(prompt).toContain('DOSTEPNE AKCJE');
+    expect(prompt).toContain('PARAMETRY, KTÓRE MOŻNA ZMIENIĆ');
+    expect(prompt).toContain('DOSTĘPNE AKCJE');
     expect(prompt).toContain('PRAWA ZAIMPLEMENTOWANE W SILNIKU');
     expect(prompt).toContain('electrolyzerDuty');
     expect(prompt).toContain('eva_clean_panels');
@@ -64,7 +64,7 @@ describe('kontekst przekazywany do AI', () => {
     frame.observables = marsWorld.observe(frame.state, e.params);
     const problems = diagnose(buildContext(e), marsWorld);
     expect(problems.some((p) => p.metric.key === 'pCO2')).toBe(true);
-    expect(problems[0].kind).toBe('powyzej');
+    expect(problems[0].kind).toBe('powyżej');
   });
 
   it('wykrywa metryki zmierzajace do przekroczenia granicy', () => {
@@ -72,7 +72,7 @@ describe('kontekst przekazywany do AI', () => {
     const risks = trendingRisks(buildContext(e), 20 * SOL_SECONDS);
     for (const r of risks) {
       expect(r.eta).toBeGreaterThan(0);
-      expect(['dolna', 'gorna']).toContain(r.bound);
+      expect(['dolna', 'górna']).toContain(r.bound);
     }
   });
 });
@@ -281,7 +281,7 @@ describe('silnik lokalny', () => {
     e.advanceTo(0.15);
     const r = await ask(e, 'Po jakim czasie kondensator bedzie naladowany?', DEFAULT_SETTINGS);
     expect(r.turn.validation?.ok).toBe(true);
-    expect(r.turn.content).toMatch(/kondensator|napiecie|stala czasowa/i);
+    expect(r.turn.content).toMatch(/kondensator|napięcie|stała czasowa/i);
   });
 
   it('wyjasnia zdarzenie na podstawie danych, ktore je wywolaly', async () => {
@@ -301,7 +301,7 @@ describe('silnik lokalny', () => {
     const e = marsEngine(0.3);
     const r = await commentMirror(e, 'solar-always-on', ['Hipoteza: x', 'Model fizyczny: y'], DEFAULT_SETTINGS);
     expect(r.turn.content).toContain('Hipoteza');
-    expect(r.turn.content).toMatch(/prawo|zapamietac/i);
+    expect(r.turn.content).toMatch(/prawo|zapamiętać/i);
   });
 
   it('miesza sie w rozsadnym czasie', async () => {
@@ -323,7 +323,7 @@ describe('praca bez dostepu do sieci', () => {
     const r = await ask(e, 'Co dalej?', { ...DEFAULT_SETTINGS, providerId: 'groq', apiKey: 'x' });
     expect(r.turn.source).toBe('local');
     expect(r.fellBack).toBe(true);
-    expect(r.fallbackReason).toContain('siec');
+    expect(r.fallbackReason).toContain('sieci');
   });
 
   it('awaria dostawcy powoduje przejscie na silnik lokalny z wyraznym oznaczeniem', async () => {
@@ -341,7 +341,7 @@ describe('praca bez dostepu do sieci', () => {
       expect(r.fellBack).toBe(true);
       expect(r.fallbackReason).toContain('symulowana awaria');
       expect(r.turn.source).toBe('local (awaryjnie)');
-      expect(r.turn.content).toContain('niedostepny');
+      expect(r.turn.content).toContain('niedostępny');
     } finally {
       setChatTransport(null);
     }
@@ -432,7 +432,7 @@ describe('wyjasnienia lokalne dla roznych pytan', () => {
     const e = marsEngine(0.5);
     const raw = localMirrorComment(e, 'scrubber-instant', ['werdykt']);
     expect(raw.answer).toContain('werdykt');
-    expect(raw.answer).toMatch(/Prawo|zapamietac/);
+    expect(raw.answer).toMatch(/Prawo|zapamiętać/);
   });
 
   it('wyjasnienie zdarzenia dziala takze bez danych liczbowych', () => {

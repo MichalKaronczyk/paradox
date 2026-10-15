@@ -64,7 +64,7 @@ export function TopBar(): React.JSX.Element {
       <button className="btn icon" onClick={stepOnce} title="Jeden krok zapisu (Ctrl+Prawo)">
         {'>|'}
       </button>
-      <button className="btn icon" onClick={() => useApp.getState().rewind(1)} title="Cofnij jedna ramke (Ctrl+Lewo)">
+      <button className="btn icon" onClick={() => useApp.getState().rewind(1)} title="Cofnij jedna ramkę (Ctrl+Lewo)">
         {'|<'}
       </button>
       <select
@@ -85,10 +85,10 @@ export function TopBar(): React.JSX.Element {
       </div>
 
       <div className="sep" />
-      <button className="btn" onClick={() => fork()} title="Utworz alternatywny przebieg od tej chwili (Ctrl+B)">
-        Nowa galaz
+      <button className="btn" onClick={() => fork()} title="Utwórz alternatywny przebieg od tej chwili (Ctrl+B)">
+        Nowa gałąź
       </button>
-      <button className="btn ghost" onClick={resetScenario} title="Przywroc stan poczatkowy scenariusza (Ctrl+R)">
+      <button className="btn ghost" onClick={resetScenario} title="Przywroc stan początkowy scenariusza (Ctrl+R)">
         Reset
       </button>
 

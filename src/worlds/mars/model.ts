@@ -1,18 +1,18 @@
 /**
- * Model fizyczny kolonii marsjanskiej.
+ * Model fizyczny kolonii marsjańskiej.
  *
- * Uklad rownan rozniczkowych zwyczajnych calkowany metoda RK4.
- * Wszystkie wielkosci w ukladzie SI. Zadna liczba w tym pliku nie pochodzi
- * od modelu jezykowego — sa to rownania bilansu masy i energii oraz
- * tabelaryczne stale metaboliczne i stechiometryczne.
+ * Układ równań różniczkowych zwyczajnych całkowany metoda RK4.
+ * Wszystkie wielkości w układzie SI. Żadna liczba w tym pliku nie pochodzi
+ * od modelu językowego — są to równania bilansu masy i energii oraz
+ * tabelaryczne stałe metaboliczne i stechiometryczne.
  *
  * Bilanse:
- *  - masa gazow w habitacie (O2, CO2, N2, para wodna) z uwzglednieniem
- *    metabolizmu zalogi, fotosyntezy, skrubera, elektrolizera i nieszczelnosci,
- *  - energia elektryczna (fotowoltaika, akumulator, rozdzial mocy wg priorytetow),
- *  - energia cieplna (metabolizm, urzadzenia, straty przez przegrode),
- *  - woda (obieg zamkniety z odzyskiem, ISRU, elektroliza, kondensacja),
- *  - biomasa upraw (fotosynteza limitowana swiatlem, CO2 i woda).
+ *  - masa gazów w habitacie (O2, CO2, N2, para wodna) z uwzglednieniem
+ *    metabolizmu załogi, fotosyntezy, skrubera, elektrolizera i nieszczelności,
+ *  - energia elektryczna (fotowoltaika, akumulator, rozdział mocy wg priorytetow),
+ *  - energia cieplna (metabolizm, urządzenia, straty przez przegrode),
+ *  - woda (obieg zamknięty z odzyskiem, ISRU, elektroliza, kondensacja),
+ *  - biomasa upraw (fotosynteza limitowana światłem, CO2 i woda).
  */
 
 import {
@@ -42,23 +42,23 @@ import type { Observables, ParamBag, SimState } from '@core/types';
 /** Kolejnosc zmiennych w wektorze calkowania — stala i obowiazkowa. */
 export const VAR_KEYS = [
   'mO2',        // masa tlenu w atmosferze habitatu [kg]
-  'mCO2',       // masa dwutlenku wegla [kg]
+  'mCO2',       // masa dwutlenku węgla [kg]
   'mN2',        // masa azotu (gaz buforowy) [kg]
   'mH2Ov',      // masa pary wodnej [kg]
   'T',          // temperatura powietrza w habitacie [K]
   'water',      // woda ciekla w zbiorniku [kg]
   'battery',    // energia zgromadzona w akumulatorze [J]
   'biomass',    // sucha masa upraw [kg]
-  'food',       // zapas zywnosci [kg]
+  'food',       // zapas żywności [kg]
   'co2Store',   // CO2 wychwycony przez skruber (surowiec dla Sabatiera) [kg]
-  'h2Store',    // wodor z elektrolizy [kg]
+  'h2Store',    // wodór z elektrolizy [kg]
   'ch4Store',   // metan (paliwo) [kg]
   'o2Reserve',  // tlen w butlach awaryjnych [kg]
   'dust',       // zapylenie paneli [0..1]
-  'storm',      // intensywnosc burzy pylowej [0..1]
-  'health',     // zbiorczy wskaznik stanu zalogi [0..1]
+  'storm',      // intensywność burzy pylowej [0..1]
+  'health',     // zbiorczy wskaznik stanu załogi [0..1]
   'eSolar',     // skumulowana energia z paneli [J]
-  'eUsed',      // skumulowana energia pobrana przez urzadzenia [J]
+  'eUsed',      // skumulowana energia pobrana przez urządzenia [J]
   'eShed',      // energia stracona (nadmiar lub brak odbioru) [J]
   'waterLost',  // woda bezpowrotnie utracona [kg]
 ] as const;
@@ -73,7 +73,7 @@ export const VAR_INDEX: Record<string, number> = Object.fromEntries(
 export const RIG = {
   /** Sprawnosc paneli fotowoltaicznych. */
   panelEfficiency: 0.26,
-  /** Maksymalna moc ladowania/rozladowania akumulatora [W na kWh pojemnosci]. */
+  /** Maksymalna moc ladowania/rozladowania akumulatora [W na kWh pojemności]. */
   batteryPowerPerKwh: 500,
   chargeEff: 0.95,
   dischargeEff: 0.95,
@@ -186,13 +186,13 @@ export function partialPressure(mass: number, molarMass: number, T: number, V: n
 }
 
 /**
- * Cisnienie pary nasyconej nad woda [Pa] — wzor Magnusa-Tetensa.
- * Powyzej tej wartosci para wykrapla sie samoczynnie na przegrodach.
+ * Ciśnienie pary nasyconej nad woda [Pa] — wzor Magnusa-Tetensa.
+ * Powyżej tej wartości para wykrapla się samoczynnie na przegrodach.
  *
- * Dokladnosc lepsza niz 1 % w zakresie okolo -40..+50 C, czyli w calym
- * zakresie temperatur, w jakim moze pracowac habitat. Poza tym zakresem
+ * Dokładność lepsza niż 1 % w zakresie około -40..+50 C, czyli w calym
+ * zakresie temperatur, w jakim może pracowac habitat. Poza tym zakresem
  * (np. przy 100 C) wzor zawyza wynik o kilka procent — nie ma to jednak
- * znaczenia dla modelu, bo takie temperatury sa odciete w `clampVector`.
+ * znaczenia dla modelu, bo takie temperatury są odciete w `clampVector`.
  */
 export function saturationVaporPressure(T: number): number {
   const tc = T - 273.15;
@@ -227,9 +227,9 @@ export interface PowerBreakdown {
 }
 
 /**
- * Rozdzial mocy wedlug priorytetow.
- * Kolejnosc odzwierciedla realne procedury: najpierw podtrzymanie zycia,
- * na koncu produkcja i uprawy.
+ * Rozdział mocy według priorytetow.
+ * Kolejność odzwierciedla realne procedury: najpierw podtrzymanie życia,
+ * na końcu produkcja i uprawy.
  */
 export function allocatePower(
   requests: { id: string; label: string; requestW: number }[],
@@ -249,7 +249,7 @@ export function allocatePower(
     out.push({ ...r, grantedW: granted });
   }
   const grantedTotalW = out.reduce((a, r) => a + r.grantedW, 0);
-  let batteryFlowW = solarW - grantedTotalW; // dodatni = ladowanie
+  let batteryFlowW = solarW - grantedTotalW; // dodatni = ładowanie
   let shedW = 0;
   if (batteryFlowW > 0) {
     const chargeHeadroomW = Math.min(
@@ -337,7 +337,7 @@ export function computeProcesses(
   const ambientT = ambientTemperature(t, p.latitudeDeg);
 
   // --- Energia ---
-  // Blad poznawczy "panele daja prad zawsze": brak cyklu dobowego.
+  // Błąd poznawczy "panele dają prąd zawsze": brak cyklu dobowego.
   const cosZenith = mc(flags, 'solar_always_on') ? 0.82 : solarCosZenith(t, p.latitudeDeg);
   const atmosphericTransmission = (1 - 0.92 * storm) * (1 - 0.75 * dust);
   const solarW =
@@ -347,7 +347,7 @@ export function computeProcesses(
   const maxBatteryPowerW = p.batteryCapacityKwh * RIG.batteryPowerPerKwh;
 
   // Regulator temperatury: proporcjonalny, dwukierunkowy.
-  // Grzalka dogrzewa, pompa ciepla odprowadza nadmiar na radiator zewnetrzny.
+  // Grzalka dogrzewa, pompa ciepła odprowadza nadmiar na radiator zewnetrzny.
   const targetK = p.targetTempC + 273.15;
   const heaterRequestW = clamp((targetK - T) * 900, 0, p.heaterMaxKw * 1000);
   const coolerRequestW = clamp(((T - targetK) * 900) / RIG.coolerCOP, 0, p.coolerMaxKw * 1000);
@@ -367,12 +367,12 @@ export function computeProcesses(
       { id: 'base', label: 'Systemy podstawowe', requestW: RIG.baseLoadW },
       { id: 'scrubber', label: 'Skruber CO2', requestW: scrubberRequestW },
       { id: 'heater', label: 'Ogrzewanie', requestW: heaterRequestW },
-      { id: 'cooler', label: 'Chlodzenie / radiator', requestW: coolerRequestW },
+      { id: 'cooler', label: 'Chłodzenie / radiator', requestW: coolerRequestW },
       { id: 'condenser', label: 'Kondensator wilgoci', requestW: condenserRequestW },
       { id: 'electrolyzer', label: 'Elektrolizer', requestW: electrolyzerRequestW },
       { id: 'isru', label: 'ISRU — pozyskiwanie wody', requestW: isruRequestW },
       { id: 'sabatier', label: 'Reaktor Sabatiera', requestW: sabatierRequestW },
-      { id: 'lamps', label: 'Oswietlenie upraw', requestW: lampRequestW },
+      { id: 'lamps', label: 'Oświetlenie upraw', requestW: lampRequestW },
     ],
     solarW,
     battery,
@@ -389,8 +389,8 @@ export function computeProcesses(
   const lampElectricW = granted('lamps');
 
   // --- Chemia i masa ---
-  // Skruber: wydajnosc proporcjonalna do cisnienia czastkowego CO2
-  // (adsorpcja na aminach nasyca sie przy niskim pCO2).
+  // Skruber: wydajność proporcjonalna do ciśnienia cząstkowego CO2
+  // (adsorpcja na aminach nasyca się przy niskim pCO2).
   const scrubberEffectiveness = pCO2 / (pCO2 + 150);
   let scrubberKgPerS =
     (RIG.scrubberKgPerDay / DAY_SECONDS) *
@@ -398,7 +398,7 @@ export function computeProcesses(
     ratio('scrubber', scrubberRequestW) *
     scrubberEffectiveness;
   if (mc(flags, 'scrubber_instant')) {
-    // Blad poznawczy: "skruber usuwa caly CO2 natychmiast" — brak limitu wydajnosci.
+    // Błąd poznawczy: "skruber usuwa cały CO2 natychmiast" — brak limitu wydajności.
     scrubberKgPerS = p.scrubberDuty > 0 ? Math.max(0, mCO2) / Math.max(1e-6, dt) : 0;
   }
   scrubberKgPerS = Math.min(scrubberKgPerS, mCO2 / Math.max(1e-6, dt));
@@ -417,7 +417,7 @@ export function computeProcesses(
 
   const isruKgPerS = isruRateMax * ratio('isru', isruRequestW);
 
-  // Osuszacz aktywny: sprowadza wilgotnosc do nastawy, w granicach swojej wydajnosci.
+  // Osuszacz aktywny: sprowadza wilgotność do nastawy, w granicach swojej wydajności.
   const activeCondenseKgPerS =
     pH2O > RIG.vaporSetpoint && granted('condenser') > 0
       ? Math.min(
@@ -425,7 +425,7 @@ export function computeProcesses(
           (mH2Ov * (1 - RIG.vaporSetpoint / pH2O)) / Math.max(1e-6, dt)
         )
       : 0;
-  // Wykraplanie samoczynne: para powyzej cisnienia nasycenia skrapla sie na scianach.
+  // Wykraplanie samoczynne: para powyżej ciśnienia nasycenia skrapla się na scianach.
   const pSat = saturationVaporPressure(T);
   const dewKgPerS =
     pH2O > pSat ? (mH2Ov * (1 - pSat / pH2O)) / RIG.dewRelaxTau : 0;
@@ -434,12 +434,12 @@ export function computeProcesses(
     mH2Ov / Math.max(1e-6, dt)
   );
 
-  // --- Zaloga ---
+  // --- Załoga ---
   const activity = 0.75 + 0.5 * health;
   const o2CrewKgPerS = (p.crew * CREW.o2PerDay * activity) / DAY_SECONDS;
   const co2CrewKgPerS = (p.crew * CREW.co2PerDay * activity) / DAY_SECONDS;
-  // Woda pobrana ze zbiornika przez zaloge dzieli sie na pare wodna
-  // (oddech, pot) i wode szara, ktora wraca do obiegu z zadana sprawnoscia.
+  // Woda pobrana ze zbiornika przez załogę dzieli się na pare wodna
+  // (oddech, pot) i wodę szara, która wraca do obiegu z zadana sprawnoscia.
   const waterCrewKgPerS = (p.crew * CREW.waterPerDay) / DAY_SECONDS;
   const vaporCrewKgPerS = (p.crew * CREW.vaporPerDay) / DAY_SECONDS;
   const recycle = mc(flags, 'perfect_recycling') ? 1 : p.recycleEfficiency;
@@ -459,16 +459,16 @@ export function computeProcesses(
     PHOTOSYNTHESIS.yieldPerJoule * usableLightW * co2Factor * waterFactor * tempFactor;
   const transpirationKgPerS = growthKgPerS * RIG.transpirationPerBiomass;
 
-  // --- Nieszczelnosc ---
-  // Przeplyw przez mikroszczeline: proporcjonalny do roznicy cisnien.
+  // --- Nieszczelność ---
+  // Przepływ przez mikroszczeline: proporcjonalny do różnicy ciśnień.
   const leakKgPerS = Math.max(
     0,
     p.leakArea * RIG.leakConductance * (pTotal - MARS_AMBIENT_PRESSURE)
   );
 
-  // --- Cieplo ---
+  // --- Ciepło ---
   const metabolicW = p.crew * CREW.heatW * activity;
-  // Urzadzenia (bez grzalki, chlodziarki i lamp — te liczone osobno).
+  // Urządzenia (bez grzałki, chlodziarki i lamp — te liczone osobno).
   const equipmentW = Math.max(0, power.grantedTotalW - heaterW - coolerW - lampElectricW);
   const lampWasteW = lampElectricW * (1 - RIG.lampPhotosyntheticEff * 0.25);
   const sabatierHeatW = sabatierKgCo2PerS * RIG.sabatierHeatJPerKgCo2;
@@ -478,12 +478,12 @@ export function computeProcesses(
   const heatOutW =
     ua * (T - ambientT) + leakKgPerS * CP_AIR * Math.max(0, T - ambientT) + coolingHeatW;
 
-  // --- Obciazenie fizjologiczne ---
-  // Blad poznawczy: "liczy sie ilosc tlenu, a nie jego cisnienie czastkowe".
-  // W modelu hipotezy wskaznik zalezy od masy tlenu na osobe i jest calkowicie
-  // niezalezny od kubatury — dokladnie tak, jak zaklada uczen. Stala 955
+  // --- Obciążenie fizjologiczne ---
+  // Błąd poznawczy: "liczy się ilosc tlenu, a nie jego ciśnienie cząstkowe".
+  // W modelu hipotezy wskaznik zależy od masy tlenu na osobe i jest całkowicie
+  // niezależny od kubatury — dokładnie tak, jak zaklada uczeń. Stała 955
   // kalibruje go tak, by w warunkach nominalnych (320 m3, 4 osoby) dawal
-  // te sama liczbe co rzeczywiste pO2.
+  // te sama liczbę co rzeczywiste pO2.
   const o2Indicator = mc(flags, 'o2_mass_not_pressure')
     ? (mO2 / Math.max(1e-6, p.crew)) * 955
     : pO2;
@@ -548,7 +548,7 @@ export function derivative(
   const food = Math.max(0, y[VAR_INDEX.food]);
   const airMass = Math.max(1e-6, pr.airMass);
 
-  // Nieszczelnosc wynosi gazy proporcjonalnie do ich udzialu masowego.
+  // Nieszczelność wynosi gazy proporcjonalnie do ich udziału masowego.
   const leakO2 = pr.leakKgPerS * (mO2 / airMass);
   const leakCO2 = pr.leakKgPerS * (mCO2 / airMass);
   const leakN2 = pr.leakKgPerS * (mN2 / airMass);
@@ -572,7 +572,7 @@ export function derivative(
 
   // Tlen
   d[VAR_INDEX.mO2] = o2FromElectrolysis + o2FromPlants - pr.o2CrewKgPerS - leakO2;
-  // Dwutlenek wegla
+  // Dwutlenek węgla
   d[VAR_INDEX.mCO2] = pr.co2CrewKgPerS - pr.scrubberKgPerS - co2ToPlants - leakCO2;
   // Azot — tylko straty
   d[VAR_INDEX.mN2] = -leakN2;
@@ -583,10 +583,10 @@ export function derivative(
   const thermalMass = airMass * CP_AIR + RIG.structureHeatCapacity;
   d[VAR_INDEX.T] = (pr.heatInW - pr.heatOutW) / thermalMass;
 
-  // Woda ciekla — obieg zamkniety z jawnym bilansem kazdego strumienia.
-  // Wejscia: ISRU, kondensacja pary, woda z reakcji Sabatiera, odzysk wody szarej.
-  // Wyjscia: elektroliza, pobor zalogi, podlewanie i transpiracja upraw.
-  // Skroplona para takze przechodzi przez uzdatnianie — odzysk nie jest pelny.
+  // Woda ciekla — obieg zamknięty z jawnym bilansem każdego strumienia.
+  // Wejścia: ISRU, kondensacja pary, woda z reakcji Sabatiera, odzysk wody szarej.
+  // Wyjścia: elektroliza, pobór załogi, podlewanie i transpiracja upraw.
+  // Skroplona para także przechodzi przez uzdatnianie — odzysk nie jest pełny.
   const recycle = mc(flags, 'perfect_recycling') ? 1 : p.recycleEfficiency;
   const condensateRecovered = pr.condenseKgPerS * recycle;
   d[VAR_INDEX.water] =
@@ -599,7 +599,7 @@ export function derivative(
     transpiration -
     pr.waterCrewKgPerS;
   // Strata bezpowrotna: nieodzyskana woda szara, odrzut z uzdatniania kondensatu
-  // oraz para uciekajaca przez nieszczelnosci.
+  // oraz para uciekajaca przez nieszczelności.
   d[VAR_INDEX.waterLost] =
     Math.max(0, pr.waterCrewKgPerS - pr.vaporCrewKgPerS - pr.greyReturnKgPerS) +
     pr.condenseKgPerS * (1 - recycle) +
@@ -618,23 +618,23 @@ export function derivative(
   d[VAR_INDEX.ch4Store] = ch4FromSabatier;
   d[VAR_INDEX.o2Reserve] = 0;
 
-  // Uprawy i zywnosc
+  // Uprawy i żywność
   d[VAR_INDEX.biomass] = pr.growthKgPerS;
   const foodConsumed = Math.min((p.crew * CREW.foodPerDay) / DAY_SECONDS, food > 0 ? Infinity : 0);
   d[VAR_INDEX.food] = -(food > 0 ? foodConsumed : 0);
 
-  // Pyl i burza
+  // Pył i burza
   const stormVal = clamp(y[VAR_INDEX.storm], 0, 1);
   d[VAR_INDEX.dust] =
     ((RIG.dustBaseRate + RIG.dustStormRate * stormVal) * p.dustRateMult) / SOL_SECONDS;
   d[VAR_INDEX.storm] = -stormVal / RIG.stormTau;
 
-  // Stan zalogi
+  // Stan załogi
   const health = clamp(y[VAR_INDEX.health], 0, 1);
   const recovery = pr.stress < 0.02 ? (1 - health) / (0.6 * DAY_SECONDS) : 0;
   d[VAR_INDEX.health] = recovery - (pr.stress * health) / (0.35 * DAY_SECONDS);
 
-  // Przyrost biomasy nie uwzglednia zbioru — zbior jest akcja dyskretna.
+  // Przyrost biomasy nie uwzglednia zbioru — zbiór jest akcja dyskretna.
   for (let i = 0; i < d.length; i++) d[i] = finite(d[i], 0);
   return d;
 }

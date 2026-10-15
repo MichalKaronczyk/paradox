@@ -2,10 +2,10 @@
  * Wizualizacja obwodu elektrycznego.
  *
  * Schemat jest budowany z danych topologii (`layout`), a wszystkie
- * wielkosci pokazywane na scenie pochodza z rozwiazania MNA:
- *  - wysokosc slupka nad wezlem = potencjal wezla,
- *  - predkosc i kierunek poruszajacych sie znacznikow = prad w galezi,
- *  - jasnosc zarowek = stosunek mocy chwilowej do nominalnej,
+ * wielkości pokazywane na scenie pochodza z rozwiązania MNA:
+ *  - wysokość słupka nad węzłem = potencjał węzła,
+ *  - prędkość i kierunek poruszajacych się znaczników = prąd w gałęzi,
+ *  - jasność żarówek = stosunek mocy chwilowej do nominalnej,
  *  - barwa rezystora = stopien wykorzystania mocy dopuszczalnej.
  *
  * Zmiana topologii przebudowuje scene od zera.
@@ -259,7 +259,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
       });
     }
 
-    // Wezly: slupek, ktorego wysokosc odpowiada potencjalowi
+    // Węzły: słupek, ktorego wysokość odpowiada potencjalowi
     for (const [name, pos] of Object.entries(layout.nodes)) {
       const base = toWorld(layout, pos as [number, number]);
       const material = new MeshStandardMaterial({
@@ -285,7 +285,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
     orbit.apply();
   }
 
-  // Deterministyczne, ale zroznicowane przesuniecie fazy startowej znacznikow.
+  // Deterministyczne, ale zroznicowane przesunięcie fazy startowej znaczników.
   function i_ofEdge(id: string): number {
     let h = 0;
     for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
@@ -305,7 +305,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
     const vars = ctx.state.vars;
     const maxV = Math.max(1, Math.abs(cp.vSource), Math.abs(cp.vSource2));
 
-    // Wezly: wysokosc slupka = potencjal.
+    // Węzły: wysokość słupka = potencjał.
     for (const n of nodes) {
       const v = n.name === '0' ? 0 : vars[`rv:node:${n.name}`] ?? 0;
       const h = Math.max(0.04, (Math.abs(v) / maxV) * 2.4);
@@ -318,7 +318,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
       n.material.emissiveIntensity = 0.2 + 0.7 * frac;
     }
 
-    // Prad: znaczniki przesuwaja sie wzdluz przewodu.
+    // Prąd: znaczniki przesuwaja się wzdluz przewodu.
     const refCurrent = Math.max(1e-6, Math.abs(o.iSrc ?? 0) * 1.2, 1e-3);
     for (const e of edges) {
       const current = vars[`ri:${e.id}`] ?? 0;
@@ -336,7 +336,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
         m.scale.setScalar(s);
       }
 
-      // Rezystory: barwa wedlug wykorzystania mocy dopuszczalnej.
+      // Rezystory: barwa według wykorzystania mocy dopuszczalnej.
       if (e.bodyMaterial && (e.id.startsWith('R') || e.id.startsWith('LAMP'))) {
         const power = Math.abs((vars[`rv:${e.id}`] ?? 0) * current);
         const rated = e.id.startsWith('LAMP') ? cp.lampNominalW : cp.resistorRatedW;
@@ -346,7 +346,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
         e.bodyMaterial.emissiveIntensity = Math.max(0, load - 0.7) * 0.9;
       }
 
-      // Zarowki: jasnosc z mocy chwilowej.
+      // Żarówki: jasność z mocy chwilowej.
       if (e.glow) {
         const brightness = e.id === 'LAMP2' ? (o.lamp2 ?? 0) : (o.lamp1 ?? 0);
         const mat = e.glow.material as MeshStandardMaterial;
@@ -355,7 +355,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
         e.glow.scale.setScalar(0.8 + Math.min(0.6, brightness / 200));
       }
 
-      // Kondensator: szerokosc szczeliny jako miara naladowania.
+      // Kondensator: szerokość szczeliny jako miara naladowania.
       if (e.kind === 'C' && e.body) {
         const charge = Math.min(1, Math.abs(o.vC1 ?? 0) / maxV);
         e.body.scale.set(1 + charge * 0.6, 1, 1);
@@ -364,7 +364,7 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
         }
       }
 
-      // Cewka: obrot proporcjonalny do pradu — widoczny strumien.
+      // Cewka: obrót proporcjonalny do prądu — widoczny strumień.
       if (e.kind === 'L' && e.body) {
         e.body.rotateY(((o.iL1 ?? 0) / refCurrent) * dt * 4);
       }
@@ -376,21 +376,21 @@ export function createCircuitView(container: HTMLElement): WorldRenderer {
   let lastElapsed = 0;
 
   return {
-    hint: 'Przeciagnij — obrot · Kolko — przyblizenie · Znaczniki poruszaja sie w kierunku pradu',
+    hint: 'Przeciągnij — obrót · Kółko — przybliżenie · Znaczniki poruszają się w kierunku prądu',
     legend: (ctx) => {
       const spec = getTopology(readCircuitParams(ctx.params).topology);
       return [
         `${spec.name}: ${spec.elements.join(' · ')}`,
-        'Wysokosc slupka nad wezlem = potencjal wzgledem masy',
-        'Predkosc znacznikow = natezenie pradu w galezi',
+        'Wysokość słupka nad węzłem = potencjał względem masy',
+        'Prędkość znaczników = natężenie prądu w gałęzi',
       ];
     },
     overlay: (ctx) => {
       const o = ctx.observables;
       const spec = getTopology(readCircuitParams(ctx.params).topology);
       const lines = [
-        `U zrodla ${(o.vSrc ?? 0).toFixed(3)} V    I ${(o.iSrc ?? 0).toFixed(5)} A`,
-        `U wyjscia ${(o.vOut ?? 0).toFixed(3)} V    P ${(o.pTotal ?? 0).toFixed(4)} W`,
+        `U źródła ${(o.vSrc ?? 0).toFixed(3)} V    I ${(o.iSrc ?? 0).toFixed(5)} A`,
+        `U wyjścia ${(o.vOut ?? 0).toFixed(3)} V    P ${(o.pTotal ?? 0).toFixed(4)} W`,
       ];
       if (spec.elements.includes('C1')) lines.push(`U na C1 ${(o.vC1 ?? 0).toFixed(3)} V    I ${(o.iC1 ?? 0).toFixed(5)} A`);
       if (spec.elements.includes('L1')) lines.push(`I cewki ${(o.iL1 ?? 0).toFixed(5)} A    U ${(o.vL1 ?? 0).toFixed(3)} V`);

@@ -1,7 +1,7 @@
 /**
  * Kontrakt warstwy wizualizacji 3D.
  *
- * Kazdy swiat dostarcza wlasny renderer. Widok dostaje gotowe obserwable
+ * Każdy świat dostarcza własny renderer. Widok dostaje gotowe obserwable
  * z silnika i tylko je przedstawia — nie liczy nic samodzielnie.
  */
 

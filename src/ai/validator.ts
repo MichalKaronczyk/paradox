@@ -1,11 +1,11 @@
 /**
  * Walidator odpowiedzi AI.
  *
- * Zasada obowiazujaca w calym PARADOX: model jezykowy nie jest zrodlem liczb.
- * Kazda liczba, na ktora powoluje sie AI, jest tutaj porownywana z wartoscia
- * z silnika; kazdy proponowany eksperyment jest sprawdzany wzgledem bialej
- * listy parametrow i akcji, a nastepnie FAKTYCZNIE SYMULOWANY, zeby
- * przewidywany skutek takze pochodzil z obliczen, a nie z opowiesci.
+ * Zasada obowiazujaca w calym PARADOX: model językowy nie jest źródłem liczb.
+ * Każda liczba, na która powoluje się AI, jest tutaj porównywana z wartością
+ * z silnika; każdy proponowany eksperyment jest sprawdzany względem białej
+ * listy parametrów i akcji, a nastepnie FAKTYCZNIE SYMULOWANY, żeby
+ * przewidywany skutek także pochodzil z obliczeń, a nie z opowiesci.
  */
 
 import { runCounterfactual, coerceParam, type SimulationEngine } from '@core/engine';
@@ -20,11 +20,11 @@ import type {
 import { num } from './context';
 
 /**
- * Formatowanie liczby w tekscie pokazywanym uzytkownikowi.
+ * Formatowanie liczby w tekscie pokazywanym użytkownikowi.
  *
  * W promptach do modelu uzywamy kropki dziesietnej (jednoznaczna dla maszyny),
- * ale wszystko, co trafia na ekran, musi byc zapisane po polsku — tak samo
- * jak w pozostalych panelach aplikacji.
+ * ale wszystko, co trafia na ekran, musi być zapisane po polsku — tak samo
+ * jak w pozostałych panelach aplikacji.
  */
 function pl(value: number, precision: number): string {
   return num(value, precision).replace('.', ',');
@@ -86,8 +86,8 @@ export interface ValidatedResponse {
 }
 
 /**
- * Podstawienie znacznikow `{{metryka}}` rzeczywistymi wartosciami z silnika.
- * To jest preferowany sposob, w jaki model ma podawac liczby.
+ * Podstawienie znaczników `{{metryka}}` rzeczywistymi wartosciami z silnika.
+ * To jest preferowany sposób, w jaki model ma podawac liczby.
  */
 export function substitutePlaceholders(
   text: string,
@@ -133,7 +133,7 @@ export function validateResponse(
     if (!c || typeof c.metric !== 'string') continue;
     const actual = truth[c.metric];
     if (actual === undefined) {
-      rejected.push(`Cytowana metryka "${c.metric}" nie istnieje w tym swiecie.`);
+      rejected.push(`Cytowana metryka "${c.metric}" nie istnieje w tym świecie.`);
       continue;
     }
     checked++;
@@ -152,9 +152,9 @@ export function validateResponse(
   if (corrections.length) {
     const lines = corrections.map(
       (c) =>
-        `  • ${c.metric}: model podal ${Number.isFinite(c.claimed) ? pl(c.claimed, 3) : 'wartosc nieliczbowa'}, silnik liczy ${pl(c.actual, 3)} ${c.unit}`
+        `  • ${c.metric}: model podal ${Number.isFinite(c.claimed) ? pl(c.claimed, 3) : 'wartość nieliczbowa'}, silnik liczy ${pl(c.actual, 3)} ${c.unit}`
     );
-    text += `\n\n[Walidacja] Skorygowano ${corrections.length} wartosc(i) wzgledem silnika:\n${lines.join('\n')}`;
+    text += `\n\n[Walidacja] Skorygowano ${corrections.length} wartość(i) względem silnika:\n${lines.join('\n')}`;
   }
 
   const experiments = (raw.experiments ?? [])
@@ -198,7 +198,7 @@ export function validateExperiment(
     }
     const value = coerceParam(ch.value, spec.kind, spec.min, spec.max);
     if (spec.kind === 'enum' && spec.options && !spec.options.some((o) => String(o.value) === String(value))) {
-      problems.push(`niedozwolona wartosc "${String(ch.value)}" dla ${spec.key}`);
+      problems.push(`niedozwolona wartość "${String(ch.value)}" dla ${spec.key}`);
       continue;
     }
     paramChanges.push({ key: spec.key, value });
@@ -233,7 +233,7 @@ export function validateExperiment(
       valid: false,
       reason: problems.length
         ? `Eksperyment odrzucony: ${problems.join('; ')}.`
-        : 'Eksperyment nie zawiera zadnej dozwolonej zmiany parametru ani akcji.',
+        : 'Eksperyment nie zawiera żadnej dozwolonej zmiany parametru ani akcji.',
     };
   }
 
@@ -269,7 +269,7 @@ export function validateExperiment(
         ? ` (zmiana ${delta >= 0 ? '+' : ''}${pl(delta, spec?.precision ?? 3)}, ${rel >= 0 ? '+' : ''}${rel.toFixed(1).replace('.', ',')} %).`
         : '.');
   } catch (err) {
-    predicted = `Nie udalo sie przeliczyc skutku: ${(err as Error).message}`;
+    predicted = `Nie udało się przeliczyc skutku: ${(err as Error).message}`;
   }
 
   const rationale = [e.rationale?.trim(), predicted].filter(Boolean).join(' ');
@@ -291,8 +291,8 @@ function pickFocusMetric(
 ): string {
   const keys = new Set(engine.world.metrics.map((m) => m.key));
   if (e.focusMetric && keys.has(e.focusMetric)) return e.focusMetric;
-  // Heurystyka: pierwsza metryka domyslnego wykresu, na ktora zmieniany
-  // parametr ma wplyw wedlug bazy wiedzy.
+  // Heurystyka: pierwsza metryka domyślnego wykresu, na która zmieniany
+  // parametr ma wpływ według bazy wiedzy.
   void paramChanges;
   return engine.world.defaultChartMetrics[0] ?? engine.world.metrics[0].key;
 }

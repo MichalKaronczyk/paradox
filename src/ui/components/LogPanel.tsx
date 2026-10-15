@@ -1,7 +1,7 @@
 /**
- * Dziennik: zdarzenia wykryte przez silnik i akcje uzytkownika,
- * w jednej chronologicznej liscie. Kazde zdarzenie mozna przewinac
- * na osi czasu albo przekazac do wyjasnienia przez AI.
+ * Dziennik: zdarzenia wykryte przez silnik i akcje użytkownika,
+ * w jednej chronologicznej liscie. Każde zdarzenie można przewinac
+ * na osi czasu albo przekazac do wyjaśnienia przez AI.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -38,7 +38,7 @@ export function LogPanel(): React.JSX.Element {
   return (
     <div className="scroll pad">
       <div className="row" style={{ marginBottom: 8 }}>
-        <span className="label">Dziennik galezi „{engine.timeline.active.name}”</span>
+        <span className="label">Dziennik gałęzi „{engine.timeline.active.name}”</span>
         <span className="spacer" />
         <label className="toggle tiny">
           <input type="checkbox" checked={onlyEvents} onChange={(e) => setOnlyEvents(e.target.checked)} />
@@ -46,7 +46,7 @@ export function LogPanel(): React.JSX.Element {
         </label>
       </div>
 
-      {rows.length === 0 && <div className="empty">Brak wpisow. Uruchom symulacje.</div>}
+      {rows.length === 0 && <div className="empty">Brak wpisów. Uruchom symulacje.</div>}
 
       {rows.map((r, i) =>
         r.kind === 'event' ? (
@@ -60,9 +60,9 @@ export function LogPanel(): React.JSX.Element {
                 className="btn sm ghost"
                 style={{ marginLeft: 6, padding: '0 5px' }}
                 onClick={() => void explainEventAi(r.event)}
-                title="Popros AI o wyjasnienie tego zdarzenia"
+                title="Popros AI o wyjaśnienie tego zdarzenia"
               >
-                wyjasnij
+                wyjaśnij
               </button>
             </span>
           </div>

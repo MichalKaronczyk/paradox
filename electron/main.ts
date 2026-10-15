@@ -1,12 +1,12 @@
 /**
  * Proces glowny Electrona.
  *
- * Odpowiada za: okno aplikacji, menu, dostep do dysku (biblioteka
- * eksperymentow i ustawienia) oraz posredniczenie w wywolaniach AI.
+ * Odpowiada za: okno aplikacji, menu, dostęp do dysku (biblioteka
+ * eksperymentów i ustawienia) oraz posredniczenie w wywolaniach AI.
  *
- * Swiadoma decyzja projektowa: zapytania do dostawcow AI wychodza z procesu
- * glownego, a nie z okna. Dzieki temu klucz API nigdy nie trafia do kontekstu
- * strony, a polityka CSP okna moze pozostac restrykcyjna.
+ * Swiadoma decyzja projektowa: zapytania do dostawców AI wychodza z procesu
+ * glownego, a nie z okna. Dzięki temu klucz API nigdy nie trafia do kontekstu
+ * strony, a polityka CSP okna może pozostac restrykcyjna.
  */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
@@ -87,7 +87,7 @@ ipcMain.handle('experiments:list', async () => {
       const raw = await fs.readFile(path.join(dir, name), 'utf8');
       out.push(metaFrom(JSON.parse(raw) as AnyFile));
     } catch {
-      // Uszkodzony plik pomijamy, zeby nie blokowac calej biblioteki.
+      // Uszkodzony plik pomijamy, żeby nie blokowac calej biblioteki.
     }
   }
   out.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
@@ -128,7 +128,7 @@ ipcMain.handle('experiments:export', async (_e, file: AnyFile) => {
 
 ipcMain.handle('experiments:import', async () => {
   const res = await dialog.showOpenDialog(mainWindow ?? undefined!, {
-    title: 'Otworz eksperyment',
+    title: 'Otwórz eksperyment',
     properties: ['openFile'],
     filters: [{ name: 'Eksperyment PARADOX', extensions: ['json'] }],
   });
@@ -224,12 +224,12 @@ function buildMenu(): void {
       submenu: [
         { label: 'Nowy eksperyment', accelerator: 'CmdOrCtrl+N', click: () => send('menu:new') },
         { label: 'Zapisz', accelerator: 'CmdOrCtrl+S', click: () => send('menu:save') },
-        { label: 'Biblioteka eksperymentow', accelerator: 'CmdOrCtrl+O', click: () => send('menu:library') },
+        { label: 'Biblioteka eksperymentów', accelerator: 'CmdOrCtrl+O', click: () => send('menu:library') },
         { type: 'separator' },
         { label: 'Eksportuj plik...', click: () => send('menu:export') },
         { label: 'Importuj plik...', click: () => send('menu:import') },
         { type: 'separator' },
-        { role: 'quit', label: 'Zakoncz' },
+        { role: 'quit', label: 'Zakończ' },
       ],
     },
     {
@@ -237,27 +237,27 @@ function buildMenu(): void {
       submenu: [
         { label: 'Start / pauza', accelerator: 'Space', click: () => send('menu:toggle') },
         { label: 'Krok', accelerator: 'CmdOrCtrl+Right', click: () => send('menu:step') },
-        { label: 'Cofnij o jedna ramke', accelerator: 'CmdOrCtrl+Left', click: () => send('menu:rewind') },
-        { label: 'Nowa galaz czasu', accelerator: 'CmdOrCtrl+B', click: () => send('menu:fork') },
+        { label: 'Cofnij o jedna ramkę', accelerator: 'CmdOrCtrl+Left', click: () => send('menu:rewind') },
+        { label: 'Nowa gałąź czasu', accelerator: 'CmdOrCtrl+B', click: () => send('menu:fork') },
         { label: 'Reset scenariusza', accelerator: 'CmdOrCtrl+R', click: () => send('menu:reset') },
       ],
     },
     {
       label: 'Widok',
       submenu: [
-        { role: 'reload', label: 'Odswiez' },
-        { role: 'toggleDevTools', label: 'Narzedzia deweloperskie' },
+        { role: 'reload', label: 'Odśwież' },
+        { role: 'toggleDevTools', label: 'Narzędzia deweloperskie' },
         { type: 'separator' },
-        { role: 'resetZoom', label: 'Rozmiar domyslny' },
-        { role: 'zoomIn', label: 'Powieksz' },
+        { role: 'resetZoom', label: 'Rozmiar domyślny' },
+        { role: 'zoomIn', label: 'Powiększ' },
         { role: 'zoomOut', label: 'Pomniejsz' },
-        { role: 'togglefullscreen', label: 'Pelny ekran' },
+        { role: 'togglefullscreen', label: 'Pełny ekran' },
       ],
     },
     {
       label: 'Pomoc',
       submenu: [
-        { label: 'Instrukcja obslugi', click: () => send('menu:help') },
+        { label: 'Instrukcja obsługi', click: () => send('menu:help') },
         { label: 'Ustawienia AI', click: () => send('menu:settings') },
         {
           label: 'Katalog danych',
@@ -272,8 +272,8 @@ function buildMenu(): void {
               title: 'PARADOX',
               message: `PARADOX — AI Reality Engine\nWersja ${app.getVersion()}`,
               detail:
-                'Nauka przedmiotow scislych przez deterministyczne symulacje i porownywanie alternatywnych rzeczywistosci.\n\n' +
-                'Obliczenia naukowe sa wykonywane niezaleznie od AI. Kazda odpowiedz modelu jezykowego jest walidowana wzgledem wynikow silnika.',
+                'Nauka przedmiotów ścisłych przez deterministyczne symulacje i porownywanie alternatywnych rzeczywistości.\n\n' +
+                'Obliczenia naukowe są wykonywane niezależnie od AI. Każda odpowiedź modelu językowego jest walidowana względem wyników silnika.',
             });
           },
         },
@@ -300,7 +300,7 @@ app.on('window-all-closed', () => {
 });
 
 /**
- * Tryb zrzutow ekranu.
+ * Tryb zrzutów ekranu.
  *
  * Uruchamia kolejne scenariusze i panele, czeka na ustabilizowanie obrazu
  * i zapisuje pliki PNG. Uzywane do weryfikacji wizualnej oraz do
@@ -373,8 +373,26 @@ if (process.env.PARADOX_SCREENSHOT) {
           await new Promise((r) => setTimeout(r, 120));
           return true;
         })()`);
+        // Potwierdzamy, ze okno faktycznie pokazuje zadane ujecie.
+        // Bez tego sprawdzenia zdarzalo sie zapisac obraz poprzedniego kroku.
+        let zgodne = false;
+        for (let proba = 0; proba < 40 && !zgodne; proba++) {
+          await wait(150);
+          zgodne = (await mainWindow.webContents.executeJavaScript(
+            `(() => {
+              const s = window.__paradoxStore.getState();
+              return s.engine.scenario.id === ${JSON.stringify(shot.scenario)}
+                && s.panel === ${JSON.stringify(shot.panel)};
+            })()`
+          )) as boolean;
+        }
+        if (!zgodne) process.stdout.write(`PARADOX_SHOT_UWAGA ${shot.name}: stan niezgodny z ujeciem\n`);
+
         // Kilka klatek animacji, zeby widok 3D ustabilizowal obraz.
         await wait(900);
+        // Pierwsze pobranie odswieza bufor okna, drugie zwraca aktualny obraz.
+        await mainWindow.capturePage();
+        await wait(200);
         const image = await mainWindow.capturePage();
         const file = path.join(outDir, `${shot.name}.png`);
         await fs.writeFile(file, image.toPNG());
@@ -393,9 +411,9 @@ if (process.env.PARADOX_SCREENSHOT) {
 /**
  * Tryb testu uruchomieniowego.
  *
- * Nie wystarczy, zeby okno sie otworzylo — sprawdzamy, czy interfejs
- * faktycznie sie zbudowal (szkielet, widok 3D, panele), czy symulacja
- * liczy kolejne ramki i czy w konsoli okna nie pojawily sie bledy.
+ * Nie wystarczy, żeby okno się otworzylo — sprawdzamy, czy interfejs
+ * faktycznie się zbudowal (szkielet, widok 3D, panele), czy symulacja
+ * liczy kolejne ramki i czy w konsoli okna nie pojawily się błędy.
  */
 if (process.env.PARADOX_SMOKE_TEST === '1') {
   const consoleErrors: string[] = [];
@@ -444,12 +462,12 @@ if (process.env.PARADOX_SMOKE_TEST === '1') {
         const problems: string[] = [];
         if (Number(probe.app) < 1) problems.push('brak szkieletu interfejsu');
         if (Number(probe.canvas) < 1) problems.push('brak kanwy widoku 3D');
-        if (Number(probe.tabs) < 5) problems.push('brak zakladek panelu prawego');
-        if (Number(probe.params) < 3) problems.push('brak kontrolek parametrow');
+        if (Number(probe.tabs) < 5) problems.push('brak zakładek panelu prawego');
+        if (Number(probe.params) < 3) problems.push('brak kontrolek parametrów');
         if (Number(probe.statusCells) < 4) problems.push('brak paska statusu');
         if (Number(probe.frames) < 2) problems.push('symulacja nie policzyla kolejnych ramek');
         if (Number(probe.simTime) <= 0) problems.push('czas symulacji nie ruszyl');
-        if (consoleErrors.length) problems.push(`bledy konsoli: ${consoleErrors.slice(0, 3).join(' | ')}`);
+        if (consoleErrors.length) problems.push(`błędy konsoli: ${consoleErrors.slice(0, 3).join(' | ')}`);
 
         process.stdout.write(`PARADOX_SMOKE_PROBE ${JSON.stringify(probe)}\n`);
         if (problems.length) {

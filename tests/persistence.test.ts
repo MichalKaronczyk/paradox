@@ -111,7 +111,7 @@ describe('walidacja pliku', () => {
   it('odrzuca plik bez galezi', () => {
     expect(() =>
       assertValidFile({ format: EXPERIMENT_FORMAT, version: EXPERIMENT_VERSION, branches: [], worldId: 'mars' })
-    ).toThrow(/galezi/);
+    ).toThrow(/gałęzi/);
   });
 
   it('odrzuca galaz o niepoprawnej strukturze', () => {

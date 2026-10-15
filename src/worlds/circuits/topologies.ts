@@ -1,13 +1,13 @@
 /**
- * Biblioteka zatwierdzonych topologii obwodow.
+ * Biblioteka zatwierdzonych topologii obwodów.
  *
- * Kazda topologia to czysta funkcja: parametry -> netlista. Generator swiatow
- * i warstwa AI moga wybierac wylacznie z tej listy i wylacznie w zadeklarowanych
- * zakresach parametrow — to jest "biala lista komponentow" wymagana przez
- * zalozenia architektoniczne.
+ * Każda topologia to czysta funkcja: parametry -> netlista. Generator swiatow
+ * i warstwa AI moga wybierac wyłącznie z tej listy i wyłącznie w zadeklarowanych
+ * zakresach parametrów — to jest "biała lista komponentów" wymagana przez
+ * założenia architektoniczne.
  *
- * Flagi modelu hipotezy (Misconception Mirror) zmieniaja strukture obwodu
- * lub wartosci elementow. Nie ma tu zadnego "udawania" — zmieniony obwod
+ * Flagi modelu hipotezy (Misconception Mirror) zmieniają strukturę obwodu
+ * lub wartości elementow. Nie ma tu żadnego "udawania" — zmieniony obwód
  * jest rozwiazywany tym samym solverem MNA.
  */
 
@@ -76,7 +76,7 @@ export interface TopologySpec {
   /** Elementy obecne w obwodzie — do opisu i do walidacji. */
   elements: string[];
   build: (p: CircuitParams, flags: ParamBag) => Netlist;
-  /** Schemat do rysowania 2D/3D: pozycje wezlow i galezi. */
+  /** Schemat do rysowania 2D/3D: pozycje węzłów i gałęzi. */
   layout: SchematicLayout;
 }
 
@@ -105,14 +105,14 @@ function src(p: CircuitParams, a: string, b: string): Component {
     freq: p.frequency,
     wave: p.waveform,
     rs: p.rSource,
-    label: 'Zrodlo',
+    label: 'Źródło',
   };
 }
 
 /**
- * Blad poznawczy "prad zuzywa sie w obwodzie": do wezla za kazdym rezystorem
- * dolaczone jest zrodlo pradowe sterowane napieciem, ktore odprowadza
- * 30 % plynacego pradu do masy. Obwod przestaje spelniac I prawo Kirchhoffa.
+ * Błąd poznawczy "prąd zużywa się w obwodzie": do węzła za każdym rezystorem
+ * dolaczone jest źródło prądowe sterowane napięciem, które odprowadza
+ * 30 % plynacego prądu do masy. Obwód przestaje spelniac I prawo Kirchhoffa.
  */
 function currentDrain(flags: ParamBag, id: string, r: number, a: string, b: string): Component[] {
   if (!mc(flags, 'current_consumed')) return [];
@@ -125,7 +125,7 @@ function currentDrain(flags: ParamBag, id: string, r: number, a: string, b: stri
       cp: a,
       cn: b,
       gm: 0.3 / Math.max(1e-9, r),
-      label: 'Ubytek pradu (model hipotezy)',
+      label: 'Ubytek prądu (model hipotezy)',
     },
   ];
 }
@@ -138,22 +138,22 @@ function equalise(p: CircuitParams, flags: ParamBag): CircuitParams {
 }
 
 /**
- * Pojemnosc kondensatora. Nie podlega zadnej osi bledu — zmiana samej
- * pojemnosci zmienialaby takze energie zgromadzona w elemencie, co
- * zafalszowaloby porownanie.
+ * Pojemność kondensatora. Nie podlega żadnej osi błędu — zmiana samej
+ * pojemności zmienialaby także energię zgromadzona w elemencie, co
+ * zafalszowaloby porównanie.
  */
 function capacitance(p: CircuitParams, _flags: ParamBag): number {
   return p.c1uF * 1e-6;
 }
 
 /**
- * Blad poznawczy "kondensator laduje sie natychmiast".
+ * Błąd poznawczy "kondensator ładuje się natychmiast".
  *
- * O szybkosci ladowania decyduje stala czasowa tau = R*C, czyli ograniczenie
- * pradu przez rezystancje szeregowa. Uczen, ktory zaklada natychmiastowe
- * ladowanie, w praktyce pomija to ograniczenie — dlatego model hipotezy
- * dostaje rezystancje dwiescie razy mniejsza. Pojemnosc pozostaje bez zmian,
- * wiec energia koncowa w kondensatorze jest w obu modelach taka sama.
+ * O szybkosci ładowania decyduje stała czasowa tau = R*C, czyli ograniczenie
+ * prądu przez rezystancje szeregowa. Uczeń, który zaklada natychmiastowe
+ * ładowanie, w praktyce pomija to ograniczenie — dlatego model hipotezy
+ * dostaje rezystancje dwiescie razy mniejsza. Pojemność pozostaje bez zmian,
+ * więc energia końcowa w kondensatorze jest w obu modelach taka sama.
  */
 function chargingResistance(r: number, flags: ParamBag): number {
   return mc(flags, 'capacitor_instant') ? Math.max(0.5, r / 200) : r;
@@ -165,8 +165,8 @@ function inductance(p: CircuitParams, flags: ParamBag): number {
 }
 
 /**
- * Blad poznawczy "bateria daje staly prad": zrodlo napieciowe zamieniane
- * jest na zrodlo pradowe o wartosci wyznaczonej dla obciazenia nominalnego.
+ * Błąd poznawczy "bateria daje stały prąd": źródło napięciowe zamieniane
+ * jest na źródło prądowe o wartości wyznaczonej dla obciążenia nominalnego.
  */
 function maybeCurrentSource(p: CircuitParams, flags: ParamBag, a: string, b: string, rNominal: number): Component {
   if (!mc(flags, 'battery_constant_current')) return src(p, a, b);
@@ -176,15 +176,15 @@ function maybeCurrentSource(p: CircuitParams, flags: ParamBag, a: string, b: str
     a: b,
     b: a,
     dc: p.vSource / Math.max(1e-6, rNominal),
-    label: 'Zrodlo pradowe (model hipotezy)',
+    label: 'Źródło prądowe (model hipotezy)',
   };
 }
 
 export const TOPOLOGIES: TopologySpec[] = [
   {
     id: 'divider',
-    name: 'Dzielnik napiecia',
-    summary: 'Dwa rezystory w szeregu. Napiecie dzieli sie proporcjonalnie do rezystancji.',
+    name: 'Dzielnik napięcia',
+    summary: 'Dwa rezystory w szeregu. Napięcie dzieli się proporcjonalnie do rezystancji.',
     uses: ['vSource', 'r1', 'r2', 'rSource', 'waveform', 'frequency'],
     outputNode: 'mid',
     elements: ['V1', 'R1', 'R2'],
@@ -213,15 +213,15 @@ export const TOPOLOGIES: TopologySpec[] = [
   },
   {
     id: 'rc',
-    name: 'Obwod RC — ladowanie kondensatora',
-    summary: 'Rezystor i kondensator w szeregu. Napiecie narasta wykladniczo ze stala czasowa tau = R*C.',
+    name: 'Obwód RC — ładowanie kondensatora',
+    summary: 'Rezystor i kondensator w szeregu. Napięcie narasta wykładniczo ze stała czasowa tau = R*C.',
     uses: ['vSource', 'r1', 'c1uF', 'switchClosed', 'capRatedV'],
     outputNode: 'out',
     elements: ['V1', 'SW1', 'R1', 'C1'],
     build: (p, flags) => ({
       components: [
         src(p, 'in', '0'),
-        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
+        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Łącznik' },
         { kind: 'R', id: 'R1', a: 'n1', b: 'out', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },
         ...currentDrain(flags, 'R1', p.r1, 'n1', 'out'),
         { kind: 'C', id: 'C1', a: 'out', b: '0', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
@@ -241,15 +241,15 @@ export const TOPOLOGIES: TopologySpec[] = [
   },
   {
     id: 'rl',
-    name: 'Obwod RL — narastanie pradu',
-    summary: 'Cewka przeciwstawia sie zmianom pradu. Stala czasowa tau = L/R.',
+    name: 'Obwód RL — narastanie prądu',
+    summary: 'Cewka przeciwstawia się zmianom prądu. Stała czasowa tau = L/R.',
     uses: ['vSource', 'r1', 'l1mH', 'switchClosed'],
     outputNode: 'out',
     elements: ['V1', 'SW1', 'R1', 'L1'],
     build: (p, flags) => ({
       components: [
         src(p, 'in', '0'),
-        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
+        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Łącznik' },
         { kind: 'R', id: 'R1', a: 'n1', b: 'out', r: p.r1, ratedW: p.resistorRatedW, label: 'R1' },
         ...currentDrain(flags, 'R1', p.r1, 'n1', 'out'),
         { kind: 'L', id: 'L1', a: 'out', b: '0', l: inductance(p, flags), label: 'L1' },
@@ -269,15 +269,15 @@ export const TOPOLOGIES: TopologySpec[] = [
   },
   {
     id: 'rlc',
-    name: 'Szeregowy obwod RLC',
-    summary: 'Uklad drgajacy. Czestotliwosc wlasna f0 = 1/(2*pi*sqrt(L*C)), tlumienie zalezy od R.',
+    name: 'Szeregowy obwód RLC',
+    summary: 'Układ drgający. Częstotliwość własna f0 = 1/(2*pi*sqrt(L*C)), tłumienie zależy od R.',
     uses: ['vSource', 'r1', 'l1mH', 'c1uF', 'switchClosed', 'waveform', 'frequency'],
     outputNode: 'out',
     elements: ['V1', 'SW1', 'R1', 'L1', 'C1'],
     build: (p, flags) => ({
       components: [
         src(p, 'in', '0'),
-        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
+        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Łącznik' },
         { kind: 'R', id: 'R1', a: 'n1', b: 'n2', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },
         { kind: 'L', id: 'L1', a: 'n2', b: 'out', l: inductance(p, flags), label: 'L1' },
         { kind: 'C', id: 'C1', a: 'out', b: '0', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
@@ -298,31 +298,31 @@ export const TOPOLOGIES: TopologySpec[] = [
   },
   {
     id: 'lamps-parallel',
-    name: 'Dwie zarowki rownolegle',
+    name: 'Dwie żarówki równoległe',
     summary:
-      'Dolaczenie drugiej zarowki rownolegle obniza rezystancje zastepcza i zwieksza prad zrodla. Przy niezerowej rezystancji wewnetrznej napiecie na zaciskach spada.',
+      'Dolaczenie drugiej żarówki równoległe obniża rezystancje zastępcza i zwiększa prąd źródła. Przy niezerowej rezystancji wewnętrznej napięcie na zaciskach spada.',
     uses: ['vSource', 'rSource', 'lampResistance', 'lampNominalW', 'switchClosed'],
     outputNode: 'n1',
     elements: ['V1', 'SW1', 'LAMP1', 'LAMP2'],
     build: (p, flags) => {
       const seriesHypothesis = mc(flags, 'parallel_adds_resistance');
-      // Rownolegle zarowki to najlepsze miejsce na konfrontacje zalozenia
-      // "bateria daje staly prad": tutaj obciazenie zmienia sie jawnie.
+      // Równoległe żarówki to najlepsze miejsce na konfrontacje założenia
+      // "bateria daje stały prąd": tutaj obciążenie zmienia się jawnie.
       const rNominal = p.rSource + p.lampResistance / 2;
       const base: Component[] = [
         maybeCurrentSource(p, flags, 'in', '0', rNominal),
-        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Lacznik' },
+        { kind: 'R', id: 'SW1', a: 'in', b: 'n1', r: switchR(p.switchClosed), label: 'Łącznik' },
       ];
       if (seriesHypothesis) {
-        // Model hipotezy: druga zarowka dokladana "po drodze", czyli szeregowo.
+        // Model hipotezy: druga żarówka dokladana "po drodze", czyli szeregowo.
         base.push(
-          { kind: 'R', id: 'LAMP1', a: 'n1', b: 'n2', r: p.lampResistance, label: 'Zarowka 1' },
-          { kind: 'R', id: 'LAMP2', a: 'n2', b: '0', r: p.lampResistance, label: 'Zarowka 2' }
+          { kind: 'R', id: 'LAMP1', a: 'n1', b: 'n2', r: p.lampResistance, label: 'Żarówka 1' },
+          { kind: 'R', id: 'LAMP2', a: 'n2', b: '0', r: p.lampResistance, label: 'Żarówka 2' }
         );
       } else {
         base.push(
-          { kind: 'R', id: 'LAMP1', a: 'n1', b: '0', r: p.lampResistance, label: 'Zarowka 1' },
-          { kind: 'R', id: 'LAMP2', a: 'n1', b: '0', r: p.lampResistance, label: 'Zarowka 2' }
+          { kind: 'R', id: 'LAMP1', a: 'n1', b: '0', r: p.lampResistance, label: 'Żarówka 1' },
+          { kind: 'R', id: 'LAMP2', a: 'n1', b: '0', r: p.lampResistance, label: 'Żarówka 2' }
         );
       }
       return { components: base };
@@ -343,7 +343,7 @@ export const TOPOLOGIES: TopologySpec[] = [
     id: 'rectifier',
     name: 'Prostownik mostkowy Graetza',
     summary:
-      'Cztery diody zamieniaja napiecie przemienne na pulsujace stale. Kondensator wygladza tetnienia.',
+      'Cztery diody zamieniaja napięcie przemienne na pulsujace stałe. Kondensator wygladza tętnienia.',
     uses: ['vSource', 'frequency', 'r1', 'c1uF'],
     outputNode: 'p',
     elements: ['V1', 'D1', 'D2', 'D3', 'D4', 'R1', 'C1'],
@@ -359,13 +359,13 @@ export const TOPOLOGIES: TopologySpec[] = [
           freq: p.frequency,
           wave: p.waveform === 'dc' ? 'sine' : p.waveform,
           rs: p.rSource,
-          label: 'Zrodlo AC',
+          label: 'Źródło AC',
         },
         { kind: 'D', id: 'D1', a: 'ac1', b: 'p', is: 1e-12, n: 1.6, label: 'D1' },
         { kind: 'D', id: 'D2', a: 'ac2', b: 'p', is: 1e-12, n: 1.6, label: 'D2' },
         { kind: 'D', id: 'D3', a: '0', b: 'ac1', is: 1e-12, n: 1.6, label: 'D3' },
         { kind: 'D', id: 'D4', a: '0', b: 'ac2', is: 1e-12, n: 1.6, label: 'D4' },
-        { kind: 'R', id: 'R1', a: 'p', b: '0', r: p.r1, ratedW: p.resistorRatedW, label: 'Obciazenie' },
+        { kind: 'R', id: 'R1', a: 'p', b: '0', r: p.r1, ratedW: p.resistorRatedW, label: 'Obciążenie' },
         { kind: 'C', id: 'C1', a: 'p', b: '0', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
       ],
     }),
@@ -388,7 +388,7 @@ export const TOPOLOGIES: TopologySpec[] = [
     id: 'two-loop',
     name: 'Dwa oczka — prawa Kirchhoffa',
     summary:
-      'Dwa zrodla i trzy rezystory. Rozwiazanie wymaga rownoczesnego spelnienia I i II prawa Kirchhoffa.',
+      'Dwa źródła i trzy rezystory. Rozwiązanie wymaga równoczesnego spelnienia I i II prawa Kirchhoffa.',
     uses: ['vSource', 'vSource2', 'r1', 'r2', 'r3'],
     outputNode: 'mid',
     elements: ['V1', 'V2', 'R1', 'R2', 'R3'],
@@ -396,8 +396,8 @@ export const TOPOLOGIES: TopologySpec[] = [
       const p = equalise(raw, flags);
       return {
         components: [
-          { kind: 'V', id: 'V1', a: 'a', b: '0', dc: p.vSource, rs: p.rSource, label: 'Zrodlo 1' },
-          { kind: 'V', id: 'V2', a: 'b', b: '0', dc: p.vSource2, rs: p.rSource, label: 'Zrodlo 2' },
+          { kind: 'V', id: 'V1', a: 'a', b: '0', dc: p.vSource, rs: p.rSource, label: 'Źródło 1' },
+          { kind: 'V', id: 'V2', a: 'b', b: '0', dc: p.vSource2, rs: p.rSource, label: 'Źródło 2' },
           { kind: 'R', id: 'R1', a: 'a', b: 'mid', r: p.r1, ratedW: p.resistorRatedW, label: 'R1' },
           ...currentDrain(flags, 'R1', p.r1, 'a', 'mid'),
           { kind: 'R', id: 'R2', a: 'mid', b: '0', r: p.r2, ratedW: p.resistorRatedW, label: 'R2' },
@@ -422,9 +422,9 @@ export const TOPOLOGIES: TopologySpec[] = [
   },
   {
     id: 'highpass',
-    name: 'Filtr gornoprzepustowy RC',
+    name: 'Filtr górnoprzepustowy RC',
     summary:
-      'Kondensator w galezi wzdluznej przepuszcza skladowe o wysokiej czestotliwosci. Czestotliwosc graniczna fg = 1/(2*pi*R*C).',
+      'Kondensator w gałęzi wzdluznej przepuszcza skladowe o wysokiej częstotliwości. Częstotliwość graniczna fg = 1/(2*pi*R*C).',
     uses: ['vSource', 'frequency', 'waveform', 'r1', 'c1uF'],
     outputNode: 'out',
     elements: ['V1', 'C1', 'R1'],
@@ -440,7 +440,7 @@ export const TOPOLOGIES: TopologySpec[] = [
           freq: p.frequency,
           wave: p.waveform === 'dc' ? 'sine' : p.waveform,
           rs: p.rSource,
-          label: 'Zrodlo',
+          label: 'Źródło',
         },
         { kind: 'C', id: 'C1', a: 'in', b: 'out', c: capacitance(p, flags), ratedV: p.capRatedV, label: 'C1' },
         { kind: 'R', id: 'R1', a: 'out', b: '0', r: chargingResistance(p.r1, flags), ratedW: p.resistorRatedW, label: 'R1' },

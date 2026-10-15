@@ -1,9 +1,9 @@
 /**
  * Panel wykresow.
  *
- * Kazda wybrana metryka dostaje osobny wykres z pasmem bezpiecznym.
- * Jesli wybrano galaz do porownania, jej przebieg jest nakladany linia
- * przerywana — to podstawowe narzedzie oceny alternatywnych rzeczywistosci.
+ * Każda wybrana metryka dostaje osobny wykres z pasmem bezpiecznym.
+ * Jeśli wybrano gałąź do porównania, jej przebieg jest nakladany linia
+ * przerywana — to podstawowe narzędzie oceny alternatywnych rzeczywistości.
  */
 
 import React, { useState } from 'react';
@@ -39,12 +39,12 @@ export function ChartsPanel(): React.JSX.Element {
         <span className="label">Wybrane przebiegi</span>
         <span className="spacer" />
         <button className="btn sm ghost" onClick={() => setShowAll(!showAll)}>
-          {showAll ? 'Zwin liste' : `Wszystkie (${engine.world.metrics.length})`}
+          {showAll ? 'Zwin listę' : `Wszystkie (${engine.world.metrics.length})`}
         </button>
         <button className="btn sm ghost" onClick={() => setChartMetrics([...engine.world.defaultChartMetrics])}>
-          Domyslne
+          Domyślne
         </button>
-        <button className="btn sm ghost" onClick={exportCsv} title="Zapisz wszystkie metryki aktywnej galezi jako CSV">
+        <button className="btn sm ghost" onClick={exportCsv} title="Zapisz wszystkie metryki aktywnej gałęzi jako CSV">
           CSV
         </button>
       </div>
@@ -67,11 +67,11 @@ export function ChartsPanel(): React.JSX.Element {
 
       {compare && (
         <div className="tiny muted" style={{ marginBottom: 8 }}>
-          Linia ciagla — galaz „{tl.active.name}”. Linia przerywana — galaz „{compare.name}”.
+          Linia ciągła — gałąź „{tl.active.name}”. Linia przerywana — gałąź „{compare.name}”.
         </div>
       )}
 
-      {chartMetrics.length === 0 && <div className="empty">Wybierz metryki z listy powyzej.</div>}
+      {chartMetrics.length === 0 && <div className="empty">Wybierz metryki z listy powyżej.</div>}
 
       {chartMetrics.map((key) => {
         const spec = engine.world.metrics.find((m) => m.key === key);

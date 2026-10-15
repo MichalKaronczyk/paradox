@@ -1,9 +1,9 @@
 /**
  * Okno wizualizacji 3D.
  *
- * Renderer jest tworzony raz na swiat i odswiezany w petli animacji,
- * niezaleznie od przerysowan Reacta. Dane bierze wprost z silnika,
- * zeby obraz nie opoznial sie wzgledem symulacji.
+ * Renderer jest tworzony raz na świat i odswiezany w pętli animacji,
+ * niezależnie od przerysowan Reacta. Dane bierze wprost z silnika,
+ * żeby obraz nie opoznial się względem symulacji.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -39,8 +39,8 @@ export function Viewport(): React.JSX.Element {
       renderer = makeRenderer(worldId, host);
     } catch (e) {
       setFailure(
-        `Nie udalo sie uruchomic widoku 3D: ${(e as Error).message}. ` +
-          `Pozostale funkcje aplikacji dzialaja normalnie — dane sa dostepne na wykresach i w panelu metryk.`
+        `Nie udało się uruchomić widoku 3D: ${(e as Error).message}. ` +
+          `Pozostałe funkcje aplikacji działają normalnie — dane są dostępne na wykresach i w panelu metryk.`
       );
       return;
     }
@@ -78,7 +78,7 @@ export function Viewport(): React.JSX.Element {
         renderer.update(ctx);
       } catch (e) {
         cancelAnimationFrame(raf);
-        setFailure(`Blad renderowania: ${(e as Error).message}`);
+        setFailure(`Błąd renderowania: ${(e as Error).message}`);
         return;
       }
       if (now - lastHud > 120) {
@@ -104,7 +104,7 @@ export function Viewport(): React.JSX.Element {
     <div className="viewport" ref={hostRef}>
       {failure ? (
         <div className="pad" style={{ maxWidth: 520 }}>
-          <div className="label">Widok 3D niedostepny</div>
+          <div className="label">Widok 3D niedostępny</div>
           <p className="muted" style={{ marginTop: 8 }}>
             {failure}
           </p>

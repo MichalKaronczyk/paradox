@@ -1,8 +1,8 @@
 /**
- * Biblioteka eksperymentow: zapis, otwieranie, eksport i import plikow.
+ * Biblioteka eksperymentów: zapis, otwieranie, eksport i import plikow.
  *
- * Pliki sa samowystarczalne — zawieraja wszystkie galezie czasu, parametry,
- * dziennik i rozmowe, wiec eksperyment da sie przeniesc na inny komputer.
+ * Pliki są samowystarczalne — zawieraja wszystkie gałęzie czasu, parametry,
+ * dziennik i rozmowę, więc eksperyment da się przenieść na inny komputer.
  */
 
 import React, { useState } from 'react';
@@ -53,7 +53,7 @@ export function LibraryPanel(): React.JSX.Element {
   return (
     <div className="scroll pad">
       <div className="label" style={{ marginBottom: 5 }}>
-        Biezacy eksperyment
+        Bieżący eksperyment
       </div>
       <div className="card">
         <input
@@ -96,7 +96,7 @@ export function LibraryPanel(): React.JSX.Element {
         <span className="label">Zapisane eksperymenty</span>
         <span className="spacer" />
         <button className="btn sm ghost" onClick={() => void useApp.getState().refreshLibrary()}>
-          Odswiez
+          Odśwież
         </button>
       </div>
 
@@ -109,7 +109,7 @@ export function LibraryPanel(): React.JSX.Element {
             {m.worldName} · {m.scenarioName}
           </div>
           <div className="sub">
-            {m.branchCount} {m.branchCount === 1 ? 'galaz' : 'galezie'} · {m.frameCount} ramek · {fmtDate(m.updatedAt)}
+            {m.branchCount} {m.branchCount === 1 ? 'gałąź' : 'gałęzie'} · {m.frameCount} ramek · {fmtDate(m.updatedAt)}
           </div>
           {m.notes && (
             <div className="muted tiny" style={{ marginTop: 5 }}>
@@ -118,7 +118,7 @@ export function LibraryPanel(): React.JSX.Element {
           )}
           <div className="acts">
             <button className="btn sm" onClick={() => void useApp.getState().openExperiment(m.id)}>
-              Otworz
+              Otwórz
             </button>
             <button
               className="btn sm ghost"
@@ -134,13 +134,13 @@ export function LibraryPanel(): React.JSX.Element {
               className="btn sm ghost"
               onClick={() => {
                 if (m.id === experimentId) {
-                  useApp.getState().toast('warning', 'Nie mozna usunac otwartego eksperymentu.');
+                  useApp.getState().toast('warning', 'Nie można usunąć otwartego eksperymentu.');
                   return;
                 }
                 void useApp.getState().deleteExperiment(m.id);
               }}
             >
-              Usun
+              Usuń
             </button>
           </div>
         </div>

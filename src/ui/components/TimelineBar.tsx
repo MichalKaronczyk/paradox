@@ -1,9 +1,9 @@
 /**
- * Oś czasu: przewijanie historii, znaczniki zdarzen i lista galezi.
+ * Oś czasu: przewijanie historii, znaczniki zdarzeń i lista gałęzi.
  *
- * Klikniecie w sciezke cofa symulacje do wybranej ramki. Wznowienie
- * z przeszlosci automatycznie tworzy nowa galaz, zeby oryginalny przebieg
- * pozostal nietkniety.
+ * Kliknięcie w ścieżkę cofa symulacje do wybranej ramki. Wznowienie
+ * z przeszłości automatycznie tworzy nowa gałąź, żeby oryginalny przebieg
+ * pozostal nietknięty.
  */
 
 import React, { useCallback, useRef } from 'react';
@@ -52,15 +52,15 @@ export function TimelineBar(): React.JSX.Element {
         <button className="btn sm" onClick={() => useApp.getState().rewind(Math.ceil(n * 0.1))} title="Cofnij o 10 % historii">
           −10 %
         </button>
-        <button className="btn sm" onClick={() => seekFrame(0)} title="Na poczatek">
+        <button className="btn sm" onClick={() => seekFrame(0)} title="Na początek">
           Start
         </button>
         <button className="btn sm" onClick={() => seekFrame(n - 1)} title="Na koniec">
           Teraz
         </button>
         {!tl.atHead && (
-          <span className="acc tiny" title="Jestes w przeszlosci. Uruchomienie symulacji utworzy nowa galaz.">
-            przeszlosc — wznowienie utworzy galaz
+          <span className="acc tiny" title="Jesteś w przeszłości. Uruchomienie symulacji utworzy nowa gałąź.">
+            przeszłość — wznowienie utworzy gałąź
           </span>
         )}
       </div>
@@ -97,7 +97,7 @@ export function TimelineBar(): React.JSX.Element {
           <div
             className="fork"
             style={{ left: `${(Math.min(tl.active.forkFrame, n - 1) / Math.max(1, n - 1)) * 100}%` }}
-            title="Punkt rozgalezienia"
+            title="Punkt rozgałęzienia"
           />
         )}
         <div className="cursor" style={{ left: `${(cursor / Math.max(1, n - 1)) * 100}%` }} />
@@ -122,9 +122,9 @@ export function TimelineBar(): React.JSX.Element {
                   e.stopPropagation();
                   setCompareBranch(compareBranchId === b.id ? null : b.id);
                 }}
-                title="Nalozenie tej galezi na wykresy"
+                title="Nałożenie tej gałęzi na wykresy"
               >
-                {compareBranchId === b.id ? 'porownywana' : 'porownaj'}
+                {compareBranchId === b.id ? 'porównywana' : 'porównaj'}
               </span>
             )}
             {tl.branches.size > 1 && (
@@ -134,15 +134,15 @@ export function TimelineBar(): React.JSX.Element {
                   e.stopPropagation();
                   removeBranch(b.id);
                 }}
-                title="Usun galaz"
+                title="Usuń gałąź"
               >
                 ×
               </span>
             )}
           </div>
         ))}
-        <button className="btn sm ghost" onClick={() => fork()} title="Rozgalez rzeczywistosc w tej chwili">
-          + galaz
+        <button className="btn sm ghost" onClick={() => fork()} title="Rozgałęź rzeczywistość w tej chwili">
+          + gałąź
         </button>
       </div>
     </div>

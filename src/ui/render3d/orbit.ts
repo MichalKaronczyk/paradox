@@ -1,8 +1,8 @@
 /**
  * Minimalna kamera orbitujaca.
  *
- * Wlasna implementacja zamiast OrbitControls — potrzebujemy tylko obrotu,
- * przyblizania i opcjonalnego przesuniecia, a chcemy miec pelna kontrole
+ * Własna implementacja zamiast OrbitControls — potrzebujemy tylko obrotu,
+ * przyblizania i opcjonalnego przesuniecia, a chcemy miec pełna kontrole
  * nad zachowaniem przy wylaczonym wskazniku myszy.
  */
 

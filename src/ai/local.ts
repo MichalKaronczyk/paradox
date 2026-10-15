@@ -1,14 +1,14 @@
 /**
- * Lokalny silnik wyjasnien — tryb dzialania bez zewnetrznego API.
+ * Lokalny silnik wyjaśnień — tryb działania bez zewnętrznego API.
  *
- * Nie jest to model jezykowy ani jego namiastka. To deterministyczny
+ * Nie jest to model językowy ani jego namiastka. To deterministyczny
  * analizator stanu symulacji: diagnozuje metryki poza zakresem, wylicza
  * trendy z historii ramek, dobiera odpowiednie prawo fizyczne z bazy wiedzy
- * i buduje z tego wyjasnienie oraz propozycje eksperymentow.
+ * i buduje z tego wyjaśnienie oraz propozycje eksperymentów.
  *
- * Wszystkie liczby pochodza z silnika symulacji. Propozycje eksperymentow
+ * Wszystkie liczby pochodza z silnika symulacji. Propozycje eksperymentów
  * przechodza przez ten sam walidator, co odpowiedzi modeli zewnetrznych,
- * wiec ich skutki sa faktycznie przeliczane.
+ * więc ich skutki są faktycznie przeliczane.
  */
 
 import type { SimulationEngine } from '@core/engine';
@@ -23,7 +23,7 @@ const num = (x: number, precision = 3): string => rawNum(x, precision).replace('
 export interface Diagnosis {
   metric: MetricReading;
   spec: MetricSpec;
-  kind: 'ponizej' | 'powyzej';
+  kind: 'poniżej' | 'powyżej';
   distance: number;
   /** Czas do powrotu do zakresu lub do dalszego pogorszenia [s], jesli da sie oszacowac. */
   etaSeconds: number | null;
@@ -39,10 +39,10 @@ export function diagnose(ctx: SimContext, world: { metrics: MetricSpec[] }): Dia
     const [lo, hi] = m.safe;
     if (m.value < lo) {
       const eta = m.trendPerSecond > 0 ? (lo - m.value) / m.trendPerSecond : null;
-      out.push({ metric: m, spec, kind: 'ponizej', distance: lo - m.value, etaSeconds: eta });
+      out.push({ metric: m, spec, kind: 'poniżej', distance: lo - m.value, etaSeconds: eta });
     } else if (m.value > hi) {
       const eta = m.trendPerSecond < 0 ? (m.value - hi) / -m.trendPerSecond : null;
-      out.push({ metric: m, spec, kind: 'powyzej', distance: m.value - hi, etaSeconds: eta });
+      out.push({ metric: m, spec, kind: 'powyżej', distance: m.value - hi, etaSeconds: eta });
     }
   }
   out.sort((a, b) => b.distance / Math.max(1e-9, Math.abs(b.metric.value)) - a.distance / Math.max(1e-9, Math.abs(a.metric.value)));
@@ -50,8 +50,8 @@ export function diagnose(ctx: SimContext, world: { metrics: MetricSpec[] }): Dia
 }
 
 /** Metryki, ktore zmierzaja w strone przekroczenia zakresu. */
-export function trendingRisks(ctx: SimContext, horizonSeconds: number): { metric: MetricReading; eta: number; bound: 'dolna' | 'gorna' }[] {
-  const out: { metric: MetricReading; eta: number; bound: 'dolna' | 'gorna' }[] = [];
+export function trendingRisks(ctx: SimContext, horizonSeconds: number): { metric: MetricReading; eta: number; bound: 'dolna' | 'górna' }[] {
+  const out: { metric: MetricReading; eta: number; bound: 'dolna' | 'górna' }[] = [];
   for (const m of ctx.metrics) {
     if (!m.safe || !Number.isFinite(m.trendPerSecond) || m.trendPerSecond === 0) continue;
     const [lo, hi] = m.safe;
@@ -61,7 +61,7 @@ export function trendingRisks(ctx: SimContext, horizonSeconds: number): { metric
         if (eta > 0 && eta < horizonSeconds) out.push({ metric: m, eta, bound: 'dolna' });
       } else {
         const eta = (hi - m.value) / m.trendPerSecond;
-        if (eta > 0 && eta < horizonSeconds) out.push({ metric: m, eta, bound: 'gorna' });
+        if (eta > 0 && eta < horizonSeconds) out.push({ metric: m, eta, bound: 'górna' });
       }
     }
   }
@@ -85,8 +85,8 @@ function fmtReading(m: MetricReading): string {
 }
 
 /**
- * Budowa eksperymentu na podstawie dzwigni z bazy wiedzy.
- * Wartosc docelowa jest dobierana wzgledem biezacej, w granicach zakresu.
+ * Budowa eksperymentu na podstawie dźwigni z bazy wiedzy.
+ * Wartość docelowa jest dobierana względem bieżącej, w granicach zakresu.
  */
 function leverExperiment(
   engine: SimulationEngine,
@@ -100,7 +100,7 @@ function leverExperiment(
 
   if (spec.kind === 'boolean') {
     return {
-      title: `${lever.direction === 'up' ? 'Wlacz' : 'Wylacz'}: ${spec.label}`,
+      title: `${lever.direction === 'up' ? 'Włącz' : 'Wyłącz'}: ${spec.label}`,
       rationale: lever.note,
       paramChanges: [{ key: spec.key, value: lever.direction === 'up' }],
       focusMetric,
@@ -137,7 +137,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
   const problems = diagnose(ctx, world);
   const risks = trendingRisks(ctx, world.id === 'circuits' ? 1 : 5 * 88775);
 
-  // Metryki, na ktorych skupia sie odpowiedz.
+  // Metryki, na których skupia się odpowiedź.
   const focusKeys = topics.length
     ? topics.slice(0, 3)
     : problems.length
@@ -148,7 +148,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
   const citations: { metric: string; value: number }[] = [];
   const experiments: RawExperiment[] = [];
 
-  sections.push(`**Stan na ${ctx.timeLabel}** — galaz "${ctx.branchName}".`);
+  sections.push(`**Stan na ${ctx.timeLabel}** — gałąź "${ctx.branchName}".`);
 
   // --- Odczyty ---
   const readings = focusKeys.map((k) => reading(ctx, k)).filter((m): m is MetricReading => !!m);
@@ -172,7 +172,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
   for (const key of focusKeys) {
     const entry = kb[key];
     if (!entry) continue;
-    sections.push(`**Dlaczego ${nameOf(world, key)} ma taka wartosc**\n${entry.law}`);
+    sections.push(`**Dlaczego ${nameOf(world, key)} ma taka wartość**\n${entry.law}`);
     const driverLines = entry.drivers
       .map((d) => {
         const p = world.params.find((x) => x.key === d);
@@ -182,7 +182,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
       })
       .filter(Boolean);
     if (driverLines.length) {
-      sections.push(`Czynniki wplywajace w tej chwili:\n${driverLines.join('\n')}`);
+      sections.push(`Czynniki wpływające w tej chwili:\n${driverLines.join('\n')}`);
     }
   }
 
@@ -194,7 +194,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
           .slice(0, 4)
           .map((p) => {
             citations.push({ metric: p.metric.key, value: p.metric.value });
-            const eta = p.etaSeconds ? ` Przy obecnym tempie wroci do zakresu za okolo ${formatSeconds(world.id, p.etaSeconds)}.` : '';
+            const eta = p.etaSeconds ? ` Przy obecnym tempie wroci do zakresu za około ${formatSeconds(world.id, p.etaSeconds)}.` : '';
             return `- ${p.spec.label} jest ${p.kind} zakresu o ${num(p.distance, p.metric.precision)} ${p.metric.unit}.${eta}`;
           })
           .join('\n')
@@ -206,12 +206,12 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
           .slice(0, 3)
           .map((r) => {
             citations.push({ metric: r.metric.key, value: r.metric.value });
-            return `- ${r.metric.label} zbliza sie do ${r.bound === 'dolna' ? 'dolnej' : 'gornej'} granicy — przekroczenie za okolo ${formatSeconds(world.id, r.eta)} przy utrzymaniu trendu.`;
+            return `- ${r.metric.label} zbliza się do ${r.bound === 'dolna' ? 'dolnej' : 'górnej'} granicy — przekroczenie za około ${formatSeconds(world.id, r.eta)} przy utrzymaniu trendu.`;
           })
           .join('\n')
     );
   } else {
-    sections.push('**Diagnoza**\nWszystkie metryki z okreslonym zakresem bezpiecznym miesza sie w tym zakresie.');
+    sections.push('**Diagnoza**\nWszystkie metryki z okreslonym zakresem bezpiecznym miesza się w tym zakresie.');
   }
 
   // --- Zdarzenia ---
@@ -236,7 +236,7 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
     }
     if (experiments.length >= 3) break;
   }
-  // Jesli baza wiedzy nie dala nic, proponujemy akcje swiata.
+  // Jeśli baza wiedzy nie dala nic, proponujemy akcje świata.
   if (!experiments.length && world.actions.length) {
     const a = world.actions[0];
     experiments.push({
@@ -247,14 +247,14 @@ export function localAnswer(engine: SimulationEngine, question: string): RawAiRe
     });
   }
 
-  // --- Powiazane bledy poznawcze ---
+  // --- Powiązane błędy poznawcze ---
   const relevant = world.misconceptions.filter((m) => focusKeys.includes(m.focusMetric));
   if (relevant.length) {
     sections.push(
-      '**Typowe bledne zalozenie w tym obszarze**\n' +
+      '**Typowe błędne założenie w tym obszarze**\n' +
         relevant
           .slice(0, 2)
-          .map((m) => `- "${m.claim}" — sprawdz to w Misconception Mirror (os: ${m.label}).`)
+          .map((m) => `- "${m.claim}" — sprawdź to w Misconception Mirror (os: ${m.label}).`)
           .join('\n')
     );
   }
@@ -283,7 +283,7 @@ export function localExplainEvent(engine: SimulationEngine, event: SimEvent): Ra
   const sections = [
     `**Zdarzenie:** ${event.message}`,
     `Wykryte w chwili ${world.id === 'circuits' ? `${(event.t * 1000).toFixed(2)} ms` : `sol ${(event.t / 88775).toFixed(3)}`}, waga: ${event.severity}.`,
-    `**Wartosci, ktore wywolaly regule:**\n${dataKeys.map((k) => `- ${k} = ${num(event.data[k], 4)}`).join('\n') || '- brak danych liczbowych'}`,
+    `**Wartości, które wywolaly regule:**\n${dataKeys.map((k) => `- ${k} = ${num(event.data[k], 4)}`).join('\n') || '- brak danych liczbowych'}`,
   ];
   if (entry) {
     sections.push(`**Mechanizm**\n${entry.law}`);
@@ -300,7 +300,7 @@ export function localExplainEvent(engine: SimulationEngine, event: SimEvent): Ra
   }
 
   sections.push(
-    '**Jak to sprawdzic**\nCofnij symulacje przed to zdarzenie, utworz galaz alternatywna i zmien jeden parametr. Oba przebiegi zostana porownane na tej samej osi czasu.'
+    '**Jak to sprawdzić**\nCofnij symulacje przed to zdarzenie, utwórz gałąź alternatywna i zmień jeden parametr. Oba przebiegi zostana porownane na tej samej osi czasu.'
   );
 
   return { answer: sections.join('\n\n'), citations, experiments };
@@ -316,10 +316,10 @@ export function localMirrorComment(
   const kb = knowledgeFor(engine.world.id);
   const entry = axis ? kb[axis.focusMetric] : undefined;
   const sections = [...verdict];
-  if (entry) sections.push(`**Prawo, ktore o tym decyduje**\n${entry.law}`);
+  if (entry) sections.push(`**Prawo, które o tym decyduje**\n${entry.law}`);
   if (axis) {
     sections.push(
-      `**Jak zapamietac roznice**\nZalozenie "${axis.claim}" prowadzi do innego przebiegu niz rzeczywisty model, bo ${axis.reality.charAt(0).toLowerCase()}${axis.reality.slice(1)}`
+      `**Jak zapamietac różnicę**\nZalozenie "${axis.claim}" prowadzi do innego przebiegu niż rzeczywisty model, bo ${axis.reality.charAt(0).toLowerCase()}${axis.reality.slice(1)}`
     );
   }
   return {

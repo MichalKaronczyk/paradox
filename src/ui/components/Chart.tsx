@@ -1,9 +1,9 @@
 /**
  * Wykres szeregow czasowych — lekki renderer SVG.
  *
- * Celowo bez biblioteki wykresow: potrzebujemy pelnej kontroli nad
- * skalowaniem, pasmem bezpiecznym i nakladaniem przebiegow z roznych
- * galezi czasu, a rysunek ma byc czytelny przy gestej siatce danych.
+ * Celowo bez biblioteki wykresow: potrzebujemy pełnej kontroli nad
+ * skalowaniem, pasmem bezpiecznym i nakladaniem przebiegów z różnych
+ * gałęzi czasu, a rysunek ma być czytelny przy gestej siatce danych.
  */
 
 import React from 'react';

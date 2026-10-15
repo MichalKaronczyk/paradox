@@ -1,10 +1,10 @@
 /**
  * Silnik symulacji PARADOX.
  *
- * Odpowiada za: calkowanie modelu swiata, detekcje zdarzen, ocene celow misji,
- * zapis ramek na osi czasu oraz uruchamianie przebiegow rownoleglych
+ * Odpowiada za: calkowanie modelu świata, detekcje zdarzeń, ocene celow misji,
+ * zapis ramek na osi czasu oraz uruchamianie przebiegów równoległych
  * (Misconception Mirror). Silnik nie wie nic o AI ani o interfejsie —
- * komunikacja odbywa sie wylacznie przez kontrakty z `types.ts`.
+ * komunikacja odbywa się wyłącznie przez kontrakty z `types.ts`.
  */
 
 import type {
@@ -74,7 +74,7 @@ export class SimulationEngine {
     const params: ParamBag = { ...world.defaultParams, ...scenario.params };
     const state = world.init(params);
     const observables = world.observe(state, params);
-    const root = createBranch('Rzeczywistosc A', params, null, 0, [], 0);
+    const root = createBranch('Rzeczywistość A', params, null, 0, [], 0);
     root.frames.push(makeFrame(0, state, observables, []));
     this.timeline = new Timeline(root);
     this.pendingInjections = (scenario.injections ?? []).slice().sort((a, b) => a.t - b.t);
@@ -109,9 +109,9 @@ export class SimulationEngine {
   }
 
   /**
-   * Po zmianie parametrow wielkosci algebraiczne w biezacej ramce moga byc
-   * niespojne z nowymi wartosciami. Swiat, ktory tego wymaga, przelicza je
-   * przez `rebase`; dla pozostalych jest to operacja pusta.
+   * Po zmianie parametrów wielkości algebraiczne w bieżącej ramce moga być
+   * niespojne z nowymi wartosciami. Świat, który tego wymaga, przelicza je
+   * przez `rebase`; dla pozostałych jest to operacja pusta.
    */
   private rebaseCurrentFrame(): void {
     if (!this.world.rebase) return;
@@ -125,8 +125,8 @@ export class SimulationEngine {
   }
 
   /**
-   * Wykonanie akcji uzytkownika. Jesli kursor nie jest na koncu historii,
-   * akcja automatycznie tworzy nowa galaz — stara przyszlosc nie ginie.
+   * Wykonanie akcji użytkownika. Jeśli kursor nie jest na końcu historii,
+   * akcja automatycznie tworzy nowa gałąź — stara przyszłość nie ginie.
    */
   applyAction(action: ActionInvocation, autoFork = true): string {
     if (autoFork && !this.timeline.atHead) {
@@ -153,7 +153,7 @@ export class SimulationEngine {
   /** Utworzenie alternatywnej rzeczywistosci od biezacej chwili. */
   fork(name: string): Branch {
     const b = this.timeline.fork(name);
-    this.timeline.log({ t: this.state.t, kind: 'system', text: `Utworzono galaz "${name}".` });
+    this.timeline.log({ t: this.state.t, kind: 'system', text: `Utworzono gałąź "${name}".` });
     return b;
   }
 
@@ -162,12 +162,12 @@ export class SimulationEngine {
   }
 
   /**
-   * Postep symulacji o `steps` krokow calkowania.
-   * Zwraca liczbe zapisanych ramek i nowe zdarzenia.
+   * Postęp symulacji o `steps` krokow całkowania.
+   * Zwraca liczbę zapisanych ramek i nowe zdarzenia.
    */
   advance(steps: number, dt = this.world.dt): AdvanceResult {
     if (!this.timeline.atHead) {
-      // Wznowienie z przeszlosci = nowa galaz (zachowujemy oryginalny przebieg).
+      // Wznowienie z przeszłości = nowa gałąź (zachowujemy oryginalny przebieg).
       this.fork(`Wariant od ${formatTime(this.state.t)}`);
     }
     const newEvents: SimEvent[] = [];
@@ -176,7 +176,7 @@ export class SimulationEngine {
     let params = this.params;
 
     for (let i = 0; i < steps; i++) {
-      // Zaplanowane zaklocenia scenariusza.
+      // Zaplanowane zakłócenia scenariusza.
       while (this.pendingInjections && this.pendingInjections.length && this.pendingInjections[0].t <= state.t) {
         const inj = this.pendingInjections.shift()!;
         const res = this.world.applyAction(state, params, inj.action);
@@ -311,7 +311,7 @@ export function coerceParam(
 }
 
 export function formatValue(v: ParamValue, unit?: string): string {
-  if (typeof v === 'boolean') return v ? 'wlaczone' : 'wylaczone';
+  if (typeof v === 'boolean') return v ? 'włączone' : 'wyłączone';
   if (typeof v === 'number') {
     const s = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4);
     return unit ? `${s} ${unit}` : s;
@@ -328,7 +328,7 @@ export function formatTime(t: number): string {
 
 /**
  * Uruchomienie rownoleglego przebiegu od zadanej ramki.
- * Uzywane przez Misconception Mirror oraz przez AI do "co by bylo gdyby".
+ * Uzywane przez Misconception Mirror oraz przez AI do "co by było gdyby".
  * Przebieg jest w pelni odizolowany — nie dotyka osi czasu.
  */
 export function runCounterfactual(
@@ -341,7 +341,7 @@ export function runCounterfactual(
 ): { t: number; o: Observables }[] {
   const steps = Math.max(1, Math.ceil(duration / dt));
   const every = Math.max(1, Math.floor(steps / samples));
-  // Stan wejsciowy mogl powstac przy innych parametrach — wielkosci
+  // Stan wejsciowy mógł powstac przy innych parametrach — wielkości
   // algebraiczne trzeba wyznaczyc na nowo, zanim ruszymy z calkowaniem.
   let s = world.rebase ? world.rebase(cloneState(startState), params) : cloneState(startState);
   const out: { t: number; o: Observables }[] = [{ t: s.t, o: world.observe(s, params) }];

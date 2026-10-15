@@ -1,8 +1,8 @@
 /**
  * Kolumna lewa: cele misji, parametry sterowalne i akcje.
  *
- * Parametry sa grupowane zgodnie z deklaracja `ParamSpec.group`, wiec nowy
- * swiat dostaje czytelny panel bez pisania ani jednej linii interfejsu.
+ * Parametry są grupowane zgodnie z deklaracja `ParamSpec.group`, więc nowy
+ * świat dostaje czytelny panel bez pisania ani jednej linii interfejsu.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -60,7 +60,7 @@ function ParamControl({ spec }: { spec: ParamSpec }): React.JSX.Element {
   return (
     <div className="param">
       <div className="row">
-        <span className="name" onClick={() => setShowHelp(!showHelp)} style={{ cursor: 'help' }} title="Kliknij, aby pokazac wyjasnienie">
+        <span className="name" onClick={() => setShowHelp(!showHelp)} style={{ cursor: 'help' }} title="Kliknij, aby pokazać wyjaśnienie">
           {spec.label}
         </span>
         <span className="value">{display()}</span>
@@ -69,7 +69,7 @@ function ParamControl({ spec }: { spec: ParamSpec }): React.JSX.Element {
       {spec.kind === 'boolean' && (
         <label className="toggle">
           <input type="checkbox" checked={value === true} onChange={(e) => setParam(spec.key, e.target.checked)} />
-          <span className="tiny muted">{value === true ? 'wlaczone' : 'wylaczone'}</span>
+          <span className="tiny muted">{value === true ? 'włączone' : 'wyłączone'}</span>
         </label>
       )}
 
@@ -200,7 +200,7 @@ function Objectives(): React.JSX.Element {
   return (
     <>
       <div className="tiny dim" style={{ marginBottom: 6 }}>
-        Osiagniete: {done} z {objectives.length}
+        Osiągnięte: {done} z {objectives.length}
       </div>
       {objectives.map((o) => {
         const spec = engine.world.metrics.find((m) => m.key === o.spec.metric);
@@ -265,13 +265,13 @@ export function LeftPanel(): React.JSX.Element {
           </div>
           {engine.scenario.sourcePrompt && (
             <div className="tiny dim" style={{ marginTop: 7 }}>
-              Zapytanie zrodlowe: „{engine.scenario.sourcePrompt}”
+              Zapytanie źródłowe: „{engine.scenario.sourcePrompt}”
             </div>
           )}
           {!!engine.scenario.injections?.length && (
             <div style={{ marginTop: 8 }}>
               <div className="label" style={{ marginBottom: 3 }}>
-                Zaplanowane zaklocenia
+                Zaplanowane zakłócenia
               </div>
               {engine.scenario.injections.map((inj, i) => (
                 <div key={i} className="tiny muted">

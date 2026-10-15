@@ -28,7 +28,7 @@ export const SOLAR_CONST_MARS = 589;
 export const MARS_AMBIENT_PRESSURE = 610;
 
 /** Entalpia reakcji / zapotrzebowanie energetyczne procesow [J/kg produktu]. */
-/** Elektroliza wody: ~4.8 kWh/kg H2O przy sprawnosci technicznej ~70%. */
+/** Elektroliza wody: ~4.8 kWh/kg H2O przy sprawności technicznej ~70%. */
 export const ELECTROLYSIS_J_PER_KG_H2O = 4.8 * 3.6e6;
 /** Ciepło utajone parowania wody [J/kg]. */
 export const LATENT_HEAT_WATER = 2.26e6;

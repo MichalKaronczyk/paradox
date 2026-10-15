@@ -2,9 +2,9 @@
  * Orkiestrator warstwy AI.
  *
  * Laczy: kontekst z silnika -> dostawca (lokalny albo zewnetrzny) ->
- * walidacja odpowiedzi -> przeliczenie proponowanych eksperymentow.
+ * walidacja odpowiedzi -> przeliczenie proponowanych eksperymentów.
  *
- * Gwarancja: jesli dostawca zewnetrzny jest niedostepny, zwraca blad albo
+ * Gwarancja: jeśli dostawca zewnetrzny jest niedostępny, zwraca błąd albo
  * odpowiada niepoprawnym formatem, system automatycznie przechodzi na
  * silnik lokalny i wyraznie to oznacza. Aplikacja nigdy nie zostaje
  * bez odpowiedzi.
@@ -59,7 +59,7 @@ export function availableProviders(): ProviderInfo[] {
       id: LOCAL_PROVIDER_ID,
       name: 'Silnik lokalny PARADOX',
       needsKey: false,
-      freeNote: 'Wbudowany analizator stanu symulacji. Dziala bez internetu, bez klucza i bez limitow.',
+      freeNote: 'Wbudowany analizator stanu symulacji. Działa bez internetu, bez klucza i bez limitów.',
       defaultModel: 'paradox-local',
       defaultBaseUrl: '',
       suggestedModels: ['paradox-local'],
@@ -79,37 +79,37 @@ export function availableProviders(): ProviderInfo[] {
   ];
 }
 
-const SYSTEM_PROMPT = `Jestes modulem wyjasniajacym w aplikacji edukacyjnej PARADOX.
+const SYSTEM_PROMPT = `Jesteś modułem wyjaśniającym w aplikacji edukacyjnej PARADOX.
 
 ZASADY BEZWZGLEDNE:
-1. Nie wolno Ci podawac zadnych liczb z pamieci ani szacowac ich samodzielnie.
-   Wszystkie wartosci liczbowe pochodza z silnika symulacji i sa podane w kontekscie.
-   Jesli chcesz podac wartosc metryki w tekscie, wstaw znacznik {{klucz_metryki}} —
-   zostanie on zamieniony na rzeczywista wartosc z silnika.
-2. Kazda wartosc, na ktora sie powolujesz, wymien takze w polu "citations".
-   Odpowiedzi sa automatycznie porownywane z silnikiem; rozbieznosc zostanie
-   pokazana uzytkownikowi jako blad modelu.
-3. Eksperymenty mozesz proponowac wylacznie przy uzyciu parametrow i akcji
-   wymienionych w kontekscie, z zachowaniem podanych zakresow. Wszystko inne
+1. Nie wolno Ci podawac żadnych liczb z pamięci ani szacowac ich samodzielnie.
+   Wszystkie wartości liczbowe pochodza z silnika symulacji i są podane w kontekście.
+   Jeśli chcesz podac wartość metryki w tekscie, wstaw znacznik {{klucz_metryki}} —
+   zostanie on zamieniony na rzeczywista wartość z silnika.
+2. Każda wartość, na która się powolujesz, wymień także w polu "citations".
+   Odpowiedzi są automatycznie porównywane z silnikiem; rozbieznosc zostanie
+   pokazana użytkownikowi jako błąd modelu.
+3. Eksperymenty możesz proponować wyłącznie przy uzyciu parametrów i akcji
+   wymienionych w kontekście, z zachowaniem podanych zakresów. Wszystko inne
    zostanie odrzucone przez walidator.
-4. Wyjasniaj mechanizm: wskaz prawo fizyczne z sekcji "PRAWA ZAIMPLEMENTOWANE W SILNIKU"
-   i pokaz lancuch przyczynowy. Nie powtarzaj samych liczb.
+4. Wyjaśniaj mechanizm: wskaz prawo fizyczne z sekcji "PRAWA ZAIMPLEMENTOWANE W SILNIKU"
+   i pokaż łańcuch przyczynowy. Nie powtarzaj samych liczb.
 5. Odpowiadaj po polsku, rzeczowo i zwiezle. Bez emotikon i bez pustych uprzejmosci.
 
-FORMAT ODPOWIEDZI — wylacznie poprawny JSON o strukturze:
+FORMAT ODPOWIEDZI — wyłącznie poprawny JSON o strukturze:
 {
-  "answer": "tekst wyjasnienia w formacie Markdown, moze zawierac znaczniki {{metryka}}",
+  "answer": "tekst wyjaśnienia w formacie Markdown, może zawierac znaczniki {{metryka}}",
   "citations": [{"metric": "klucz_metryki", "value": 12.34}],
   "experiments": [
     {
       "title": "krotka nazwa",
-      "rationale": "dlaczego warto to sprawdzic",
+      "rationale": "dlaczego warto to sprawdzić",
       "focusMetric": "klucz_metryki",
       "paramChanges": [{"key": "klucz_parametru", "value": 123}],
       "actions": [{"id": "id_akcji", "args": {"nazwa": 1}}]
     }
   ],
-  "misconceptionId": "id_osi_bledu_poznawczego_albo_pominiete"
+  "misconceptionId": "id_osi_błędu_poznawczego_albo_pominiete"
 }`;
 
 export interface AskResult {
@@ -175,7 +175,7 @@ export async function ask(
     const raw = localAnswer(engine, question);
     const { turn, validated } = toTurn(engine, raw, 'local', now);
     return { turn, validated, fellBack: settings.providerId !== LOCAL_PROVIDER_ID,
-      fallbackReason: settings.providerId !== LOCAL_PROVIDER_ID ? 'Dostep do sieci jest wylaczony w ustawieniach.' : undefined };
+      fallbackReason: settings.providerId !== LOCAL_PROVIDER_ID ? 'Dostęp do sieci jest wyłączony w ustawieniach.' : undefined };
   }
 
   const ctx = buildContext(engine);
@@ -191,7 +191,7 @@ export async function ask(
     const parsed = parseAiJson(text);
     if (!parsed) {
       // Model odpowiedzial tekstem zamiast JSON-em — przyjmujemy tresc,
-      // ale bez cytowan i bez eksperymentow (nie ma czego walidowac).
+      // ale bez cytowań i bez eksperymentów (nie ma czego walidowac).
       const { turn, validated } = toTurn(
         engine,
         { answer: text, citations: [], experiments: [] },
@@ -202,7 +202,7 @@ export async function ask(
         ...(turn.validation ?? { ok: false, checked: 0, corrections: [], rejected: [] }),
         rejected: [
           ...(turn.validation?.rejected ?? []),
-          'Model nie zwrocil poprawnego JSON-a — odpowiedz przyjeta jako zwykly tekst, bez zweryfikowanych liczb i eksperymentow.',
+          'Model nie zwrocil poprawnego JSON-a — odpowiedź przyjeta jako zwykły tekst, bez zweryfikowanych liczb i eksperymentów.',
         ],
         ok: false,
       };
@@ -213,7 +213,7 @@ export async function ask(
   } catch (err) {
     const reason = (err as Error).message;
     const raw = localAnswer(engine, question);
-    raw.answer = `_Dostawca "${settings.providerId}" jest niedostepny — odpowiedz wygenerowana przez silnik lokalny._\n\n${raw.answer}`;
+    raw.answer = `_Dostawca "${settings.providerId}" jest niedostępny — odpowiedź wygenerowana przez silnik lokalny._\n\n${raw.answer}`;
     const { turn, validated } = toTurn(engine, raw, 'local (awaryjnie)', now);
     return { turn, validated, fellBack: true, fallbackReason: reason };
   }
@@ -226,8 +226,8 @@ export async function explainEvent(
   settings: TutorSettings
 ): Promise<AskResult> {
   const question =
-    `Wyjasnij zdarzenie "${event.message}" (kod ${event.code}). ` +
-    `Co doprowadzilo do tego stanu i jak mozna go bylo uniknac?`;
+    `Wyjaśnij zdarzenie "${event.message}" (kod ${event.code}). ` +
+    `Co doprowadzilo do tego stanu i jak można go było uniknac?`;
   if (settings.providerId === LOCAL_PROVIDER_ID || !settings.allowNetwork) {
     const raw = localExplainEvent(engine, event);
     const now = new Date().toISOString();
@@ -252,24 +252,24 @@ export async function commentMirror(
   }
   const axis = engine.world.misconceptions.find((m) => m.id === axisId);
   const question =
-    `Porownanie modelu poprawnego z modelem hipotezy "${axis?.claim ?? axisId}" dalo nastepujacy wynik liczbowy:\n` +
+    `Porównanie modelu poprawnego z modelem hipotezy "${axis?.claim ?? axisId}" dało nastepujacy wynik liczbowy:\n` +
     verdict.map((v) => `- ${v}`).join('\n') +
-    `\n\nWyjasnij uczniowi, dlaczego te modele sie rozjechaly i jak zapamietac poprawna zasade. ` +
-    `Nie podawaj wlasnych liczb — korzystaj ze znacznikow {{metryka}}.`;
+    `\n\nWyjasnij uczniowi, dlaczego te modele się rozjechaly i jak zapamietac poprawna zasade. ` +
+    `Nie podawaj własnych liczb — korzystaj ze znaczników {{metryka}}.`;
   return ask(engine, question, settings);
 }
 
 /** Test polaczenia z dostawca — uzywany przez panel ustawien. */
 export async function testProvider(settings: TutorSettings): Promise<{ ok: boolean; message: string }> {
   if (settings.providerId === LOCAL_PROVIDER_ID) {
-    return { ok: true, message: 'Silnik lokalny jest zawsze dostepny.' };
+    return { ok: true, message: 'Silnik lokalny jest zawsze dostępny.' };
   }
   try {
     const { model } = await callProvider(settings, [
-      { role: 'system', content: 'Odpowiadaj wylacznie poprawnym JSON-em.' },
-      { role: 'user', content: 'Zwroc dokladnie: {"answer":"ok"}' },
+      { role: 'system', content: 'Odpowiadaj wyłącznie poprawnym JSON-em.' },
+      { role: 'user', content: 'Zwroc dokładnie: {"answer":"ok"}' },
     ]);
-    return { ok: true, message: `Polaczenie dziala. Model: ${model}.` };
+    return { ok: true, message: `Połączenie działa. Model: ${model}.` };
   } catch (err) {
     return { ok: false, message: (err as Error).message };
   }

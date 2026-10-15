@@ -49,7 +49,7 @@ export function fmtDate(iso: string): string {
 
 /**
  * Minimalny renderer formatowania tekstu AI: **pogrubienie**, `kod`,
- * listy i akapity. Celowo nie jest to pelny Markdown — chcemy przewidywalnego,
+ * listy i akapity. Celowo nie jest to pełny Markdown — chcemy przewidywalnego,
  * bezpiecznego wyniku bez wstrzykiwania HTML.
  */
 export function renderInline(text: string): (string | { b?: string; c?: string })[] {

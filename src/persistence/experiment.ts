@@ -1,10 +1,10 @@
 /**
  * Format pliku eksperymentu i jego konwersja do/z silnika.
  *
- * Plik `.paradox.json` jest samowystarczalny: zawiera pelna historie
- * wszystkich galezi czasu, parametry, dziennik akcji, rozmowe z AI oraz
- * definicje scenariuszy wygenerowanych przez uzytkownika. Dzieki temu
- * eksperyment da sie otworzyc na innym komputerze i kontynuowac.
+ * Plik `.paradox.json` jest samowystarczalny: zawiera pełna historię
+ * wszystkich gałęzi czasu, parametry, dziennik akcji, rozmowę z AI oraz
+ * definicje scenariuszy wygenerowanych przez użytkownika. Dzięki temu
+ * eksperyment da się otworzyć na innym komputerze i kontynuować.
  */
 
 import { SimulationEngine } from '@core/engine';
@@ -78,7 +78,7 @@ export function metaOf(f: ExperimentFile): ExperimentMeta {
     worldName = w.name;
     scenarioName = findScenario(f.worldId, f.scenarioId)?.name ?? f.customScenarios.find((s) => s.id === f.scenarioId)?.name ?? f.scenarioId;
   } catch {
-    // Swiat moze nie byc zarejestrowany (np. plik z nowszej wersji).
+    // Świat może nie być zarejestrowany (np. plik z nowszej wersji).
   }
   return {
     id: f.id,
@@ -105,22 +105,22 @@ export function assertValidFile(data: unknown): asserts data is ExperimentFile {
     throw new ExperimentFormatError(`To nie jest plik eksperymentu PARADOX (znacznik: ${String(f.format)}).`);
   }
   if (f.version !== EXPERIMENT_VERSION) {
-    throw new ExperimentFormatError(`Nieobslugiwana wersja formatu: ${String(f.version)}. Ta aplikacja obsluguje wersje ${EXPERIMENT_VERSION}.`);
+    throw new ExperimentFormatError(`Nieobsługiwana wersja formatu: ${String(f.version)}. Ta aplikacja obsluguje wersję ${EXPERIMENT_VERSION}.`);
   }
   if (!Array.isArray(f.branches) || f.branches.length === 0) {
-    throw new ExperimentFormatError('Plik nie zawiera zadnej galezi czasu.');
+    throw new ExperimentFormatError('Plik nie zawiera żadnej gałęzi czasu.');
   }
   for (const b of f.branches as Branch[]) {
     if (!b.id || !Array.isArray(b.frames)) {
-      throw new ExperimentFormatError(`Galaz "${String(b?.id)}" ma niepoprawna strukture.`);
+      throw new ExperimentFormatError(`Gałąź "${String(b?.id)}" ma niepoprawna strukturę.`);
     }
   }
-  if (typeof f.worldId !== 'string') throw new ExperimentFormatError('Brak identyfikatora swiata.');
+  if (typeof f.worldId !== 'string') throw new ExperimentFormatError('Brak identyfikatora świata.');
 }
 
 /**
- * Odtworzenie silnika z pliku. Scenariusze wlasne sa rejestrowane,
- * zeby eksperyment dzialal takze na swiezej instalacji.
+ * Odtworzenie silnika z pliku. Scenariusze wlasne są rejestrowane,
+ * żeby eksperyment dzialal także na swiezej instalacji.
  */
 export function restoreExperiment(file: ExperimentFile): {
   engine: SimulationEngine;
@@ -138,7 +138,7 @@ export function restoreExperiment(file: ExperimentFile): {
   const engine = new SimulationEngine(world, scenario);
   resetBranchCounter(0);
   const tl = Timeline.fromJSON({ activeId: file.activeBranchId, branches: file.branches });
-  // Podmieniamy os czasu silnika na wczytana.
+  // Podmieniamy oś czasu silnika na wczytana.
   engine.timeline.branches.clear();
   for (const [id, b] of tl.branches) engine.timeline.branches.set(id, b);
   engine.timeline.activeId = tl.activeId;

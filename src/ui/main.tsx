@@ -1,9 +1,9 @@
 /**
- * Punkt wejscia okna aplikacji.
+ * Punkt wejścia okna aplikacji.
  *
  * Przed wyrenderowaniem interfejsu podstawiamy transport AI: w wersji
- * desktopowej zapytania ida przez proces glowny, w przegladarce (tryb
- * deweloperski) bezposrednio, co ogranicza dostawcow do lokalnych.
+ * desktopowej zapytania ida przez proces glowny, w przeglądarce (tryb
+ * deweloperski) bezposrednio, co ogranicza dostawców do lokalnych.
  */
 
 import { createRoot } from 'react-dom/client';

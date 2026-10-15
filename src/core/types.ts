@@ -1,10 +1,10 @@
 /**
  * PARADOX — kontrakty danych rdzenia.
  *
- * Ten plik definiuje granice miedzy modulami. Zadna implementacja swiata,
- * zadna warstwa AI i zaden element interfejsu nie moze zalozyc nic ponad to,
- * co jest tutaj zadeklarowane. Dzieki temu dodanie nowej dziedziny nauki
- * sprowadza sie do dostarczenia obiektu `WorldModule`.
+ * Ten plik definiuje granice między modulami. Żadna implementacja świata,
+ * żadna warstwa AI i żaden element interfejsu nie może zalozyc nic ponad to,
+ * co jest tutaj zadeklarowane. Dzięki temu dodanie nowej dziedziny nauki
+ * sprowadza się do dostarczenia obiektu `WorldModule`.
  */
 
 /** Numeryczny stan symulacji. Zawsze serializowalny do JSON. */
@@ -13,7 +13,7 @@ export interface SimState {
   t: number;
   /** Zmienne stanu calkowane przez integrator (jednostki SI). */
   vars: Record<string, number>;
-  /** Dyskretne przelaczniki / tryby pracy urzadzen. */
+  /** Dyskretne przelaczniki / tryby pracy urządzeń. */
   modes: Record<string, number>;
   /** Licznik krokow — uzywany do determinizmu i debugowania. */
   step: number;
@@ -89,9 +89,9 @@ export interface EventRule {
 }
 
 /**
- * Os bledu poznawczego (Misconception Mirror).
- * `patch` modyfikuje parametry tak, aby silnik liczyl wedlug blednego modelu.
- * Rownania pozostaja te same — zmienia sie zestaw praw fizyki wlaczonych w modelu.
+ * Oś błędu poznawczego (Misconception Mirror).
+ * `patch` modyfikuje parametry tak, aby silnik liczyl według błędnego modelu.
+ * Równania pozostaja te same — zmienia się zestaw praw fizyki wlaczonych w modelu.
  */
 export interface MisconceptionAxis {
   id: string;
@@ -142,7 +142,7 @@ export interface InjectionSpec {
 }
 
 /**
- * Modul swiata — jedyny kontrakt, ktory trzeba spelnic,
+ * Moduł świata — jedyny kontrakt, który trzeba spelnic,
  * aby dolozyc nowa dziedzine nauki do PARADOX.
  */
 export interface WorldModule {
@@ -179,13 +179,13 @@ export interface WorldModule {
   describe(state: SimState, params: ParamBag, o: Observables): string;
 
   /**
-   * Przeliczenie wielkosci algebraicznych po zmianie parametrow.
+   * Przeliczenie wielkości algebraicznych po zmianie parametrów.
    *
-   * Czesc swiatow trzyma w stanie wielkosci, ktore nie sa niezalezne —
-   * wynikaja z biezacych parametrow (np. prad kondensatora zalezy od
-   * pojemnosci, a napiecie na cewce od indukcyjnosci). Po zmianie
-   * parametru takie wielkosci trzeba wyznaczyc na nowo, zachowujac
-   * jedynie zmienne ciagle. Swiaty, w ktorych caly stan jest calkowany,
+   * Część swiatow trzyma w stanie wielkości, które nie są niezależne —
+   * wynikaja z biezacych parametrów (np. prąd kondensatora zależy od
+   * pojemności, a napięcie na cewce od indukcyjności). Po zmianie
+   * parametru takie wielkości trzeba wyznaczyc na nowo, zachowujac
+   * jedynie zmienne ciągłe. Światy, w których cały stan jest całkowany,
    * moga pominac te metode.
    */
   rebase?(state: SimState, params: ParamBag): SimState;

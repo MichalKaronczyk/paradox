@@ -1,8 +1,8 @@
 /**
- * Szkielet aplikacji: uklad kolumn, zakladki panelu prawego,
+ * Szkielet aplikacji: układ kolumn, zakładki panelu prawego,
  * skroty klawiszowe i obsluga polecen z menu Electrona.
  *
- * Petla animacji i symulacji dziala w komponencie `Viewport` — tam, gdzie
+ * Pętla animacji i symulacji działa w komponencie `Viewport` — tam, gdzie
  * i tak potrzebna jest ramka animacji.
  */
 
@@ -27,7 +27,7 @@ const TABS: { id: PanelId; label: string }[] = [
   { id: 'ai', label: 'Rozmowa' },
   { id: 'charts', label: 'Wykresy' },
   { id: 'metrics', label: 'Odczyty' },
-  { id: 'mirror', label: 'Lustro bledow' },
+  { id: 'mirror', label: 'Lustro błędów' },
   { id: 'generator', label: 'Generator' },
   { id: 'log', label: 'Dziennik' },
   { id: 'library', label: 'Biblioteka' },

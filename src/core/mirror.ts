@@ -1,13 +1,13 @@
 /**
- * Misconception Mirror — porownanie modelu poprawnego z modelem hipotezy ucznia.
+ * Misconception Mirror — porównanie modelu poprawnego z modelem hipotezy ucznia.
  *
- * Idea: uczen formuluje zalozenie ("prad zuzywa sie w obwodzie", "tlen nie
- * zalezy od cisnienia"). PARADOX nie dyskutuje — uruchamia DRUGI przebieg
- * tego samego silnika, w ktorym wylaczone jest konkretne prawo fizyki
- * odpowiadajace temu zalozeniu, i pokazuje gdzie oba swiaty sie rozjezdzaja.
+ * Idea: uczeń formuluje założenie ("prąd zużywa się w obwodzie", "tlen nie
+ * zależy od ciśnienia"). PARADOX nie dyskutuje — uruchamia DRUGI przebieg
+ * tego samego silnika, w którym wyłączone jest konkretne prawo fizyki
+ * odpowiadajace temu zalozeniu, i pokazuje gdzie oba światy się rozjezdzaja.
  *
- * Kluczowe: oba przebiegi licza te same rownania numeryczne. Roznica jest
- * wynikiem matematyki, nie opowiesci modelu jezykowego.
+ * Kluczowe: oba przebiegi licza te same równania numeryczne. Różnica jest
+ * wynikiem matematyki, nie opowiesci modelu językowego.
  */
 
 import type {
@@ -137,28 +137,28 @@ export function runMirror(
   verdict.push(`Model fizyczny: ${axis.reality}`);
   if (divergenceTime === null) {
     verdict.push(
-      `W tym scenariuszu oba modele daja praktycznie ten sam przebieg ${spec?.label ?? metric} ` +
-        `(roznica maksymalnie ${pct(maxRel * 100, 2)} %, prog ${pct(threshold * 100, 0)} %). ` +
-        `Zalozenie nie jest tutaj rozstrzygalne — zmien warunki poczatkowe, zeby je przetestowac.`
+      `W tym scenariuszu oba modele dają praktycznie ten sam przebieg ${spec?.label ?? metric} ` +
+        `(różnica maksymalnie ${pct(maxRel * 100, 2)} %, próg ${pct(threshold * 100, 0)} %). ` +
+        `Założenie nie jest tutaj rozstrzygalne — zmień warunki początkowe, żeby je przetestowac.`
     );
   } else {
     const elapsed = divergenceTime - (truthRun[0]?.t ?? 0);
     verdict.push(
       elapsed <= 0
-        ? `Modele rozjezdzaja sie natychmiast, od pierwszej policzonej chwili ` +
-          `(prog ${pct(threshold * 100, 0)} % roznicy wzglednej).`
-        : `Modele rozjezdzaja sie po ${formatDur(elapsed)} ` +
-          `(prog ${pct(threshold * 100, 0)} % roznicy wzglednej).`
+        ? `Modele rozjezdzaja się natychmiast, od pierwszej policzonej chwili ` +
+          `(próg ${pct(threshold * 100, 0)} % różnicy wzglednej).`
+        : `Modele rozjezdzaja się po ${formatDur(elapsed)} ` +
+          `(próg ${pct(threshold * 100, 0)} % różnicy wzglednej).`
     );
     verdict.push(
-      `Na koncu okna: model poprawny ${fin(lastTruth[metric])} ${unit}, ` +
-        `model hipotezy ${fin(lastHypo[metric])} ${unit} — roznica ${fin(Math.abs((lastTruth[metric] ?? 0) - (lastHypo[metric] ?? 0)))} ${unit} ` +
+      `Na końcu okna: model poprawny ${fin(lastTruth[metric])} ${unit}, ` +
+        `model hipotezy ${fin(lastHypo[metric])} ${unit} — różnica ${fin(Math.abs((lastTruth[metric] ?? 0) - (lastHypo[metric] ?? 0)))} ${unit} ` +
         `(${pct(maxRel * 100)} % maksymalnie).`
     );
   }
   if (sideEffects.length) {
     verdict.push(
-      `Zalozenie zmienia rowniez: ` +
+      `Założenie zmienia również: ` +
         sideEffects
           .map((e) => {
             const ms = world.metrics.find((m) => m.key === e.metric);

@@ -1,10 +1,10 @@
 /**
  * Jadro numeryczne PARADOX.
  *
- * Wszystko tutaj jest deterministyczne i niezalezne od AI:
+ * Wszystko tutaj jest deterministyczne i niezależne od AI:
  * integratory ODE, rozklad LU z czesciowym wyborem elementu glownego,
  * generator liczb pseudolosowych o powtarzalnym ziarnie oraz drobne
- * narzedzia pomocnicze uzywane przez modele swiatow.
+ * narzędzia pomocnicze uzywane przez modele swiatow.
  */
 
 export const clamp = (x: number, lo: number, hi: number): number =>
@@ -85,7 +85,7 @@ export class SingularMatrixError extends Error {
   constructor(public readonly pivotIndex: number) {
     super(
       `Macierz osobliwa w kolumnie ${pivotIndex}. ` +
-        `Uklad nie ma jednoznacznego rozwiazania (np. wezel bez polaczenia z masa).`
+        `Układ nie ma jednoznacznego rozwiązania (np. węzeł bez połączenia z masa).`
     );
     this.name = 'SingularMatrixError';
   }
@@ -101,8 +101,8 @@ export function zeros(n: number, m = n): Matrix {
 }
 
 /**
- * Rozwiazanie A x = b metoda eliminacji Gaussa z czesciowym wyborem
- * elementu glownego. A i b sa kopiowane — wejscie pozostaje nietkniete.
+ * Rozwiązanie A x = b metoda eliminacji Gaussa z czesciowym wyborem
+ * elementu glownego. A i b są kopiowane — wejście pozostaje nietkniete.
  */
 export function solveLinear(A: Matrix, b: Float64Array): Float64Array {
   const n = b.length;

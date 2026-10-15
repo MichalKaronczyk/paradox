@@ -144,7 +144,7 @@ describe('cele misji', () => {
   it('dodaje cele domyslne, gdy opis ich nie zawiera', () => {
     const g = generateLocal('Zwykla baza marsjanska');
     expect(g.scenario.objectives.length).toBeGreaterThan(0);
-    expect(g.recognised.join(' ')).toContain('domyslne');
+    expect(g.recognised.join(' ')).toContain('domyślne');
   });
 
   it('czyta prog liczbowy z opisu', () => {
@@ -175,7 +175,7 @@ describe('walidator scenariuszy', () => {
   it('przycina wartosci spoza zakresu i raportuje to', () => {
     const { fixed, issues } = validateScenario(base({ params: { crew: 500 } }));
     expect(fixed.params.crew).toBe(12);
-    expect(issues.join(' ')).toContain('przyciete');
+    expect(issues.join(' ')).toContain('przycięta');
   });
 
   it('usuwa cele wskazujace nieistniejace metryki', () => {
@@ -231,7 +231,7 @@ describe('walidator scenariuszy', () => {
       base({ objectives: [{ id: 'x', label: 'x', metric: 'nic', comparator: '>=', value: 1 }] })
     );
     expect(fixed.objectives.length).toBeGreaterThan(0);
-    expect(issues.join(' ')).toContain('domyslne');
+    expect(issues.join(' ')).toContain('domyślne');
   });
 
   it('odrzuca scenariusz wskazujacy nieznany swiat', () => {

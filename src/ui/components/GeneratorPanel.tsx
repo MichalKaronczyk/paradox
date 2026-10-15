@@ -2,8 +2,8 @@
  * Generator misji z tekstu.
  *
  * Pokazuje jawnie, co zostalo rozpoznane w opisie i co walidator poprawil
- * albo odrzucil. Uzytkownik widzi gotowa konfiguracje przed uruchomieniem,
- * wiec generator nie jest czarna skrzynka.
+ * albo odrzucil. Użytkownik widzi gotowa konfiguracje przed uruchomieniem,
+ * więc generator nie jest czarna skrzynka.
  */
 
 import React, { useState } from 'react';
@@ -14,12 +14,12 @@ import { fmtDuration } from '../format';
 import { getWorld } from '@core/registry';
 
 const EXAMPLES = [
-  'Szescioosobowa zaloga na Marsie, habitat 700 m3, 420 m2 paneli, burza pylowa od 4 sola. Przetrwac 12 soli z tlenem w normie.',
-  'Kolonia z duza szklarnia: 180 m2 upraw, 25 kW lamp. Doprowadzic do dodatniego bilansu tlenu i 60 kg biomasy.',
-  'Mikropekniecie poszycia i slaba izolacja. Utrzymac cisnienie powyzej 52 kPa przez 8 soli.',
-  'Obwod RC: 9 V, rezystor 2200 om, kondensator 220 uF. Zmierzyc czas ladowania do 99 procent.',
-  'Szeregowy RLC 12 V, cewka 500 mH, kondensator 47 uF — zbadac rezonans i przeregulowanie.',
-  'Dwie zarowki rownolegle na baterii z duza rezystancja wewnetrzna, prad ponizej 3 A.',
+  'Sześcioosobowa załoga na Marsie, habitat 700 m3, 420 m2 paneli, burza pyłowa od 4 sola. Przetrwać 12 soli z tlenem w normie.',
+  'Kolonia z duża szklarnia: 180 m2 upraw, 25 kW lamp. Doprowadzić do dodatniego bilansu tlenu i 60 kg biomasy.',
+  'Mikropęknięcie poszycia i slaba izolacja. Utrzymać ciśnienie powyżej 52 kPa przez 8 soli.',
+  'Obwód RC: 9 V, rezystor 2200 om, kondensator 220 uF. Zmierzyć czas ładowania do 99 procent.',
+  'Szeregowy RLC 12 V, cewka 500 mH, kondensator 47 uF — zbadać rezonans i przeregulowanie.',
+  'Dwie żarówki równoległe na baterii z duża rezystancja wewnętrzna, prąd poniżej 3 A.',
 ];
 
 export function GeneratorPanel(): React.JSX.Element {
@@ -52,27 +52,27 @@ export function GeneratorPanel(): React.JSX.Element {
       <div className="prose" style={{ marginBottom: 12 }}>
         <h3>Generator misji</h3>
         <p>
-          Opisz zadanie zwyklym jezykiem. System zamieni opis na konfiguracje scenariusza, ale wylacznie
-          w granicach <strong>zatwierdzonych komponentow</strong>: istniejacych parametrow, ich dopuszczalnych
-          zakresow, istniejacych metryk i akcji. Wszystko, czego nie da sie odwzorowac, zostanie odrzucone
-          i wypisane ponizej.
+          Opisz zadanie zwyklym jezykiem. System zamieni opis na konfiguracje scenariusza, ale wyłącznie
+          w granicach <strong>zatwierdzonych komponentów</strong>: istniejacych parametrów, ich dopuszczalnych
+          zakresów, istniejacych metryk i akcji. Wszystko, czego nie da się odwzorowac, zostanie odrzucone
+          i wypisane poniżej.
         </p>
       </div>
 
       <textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Na przyklad: osmioosobowa zaloga, habitat 800 m3, burza pylowa od 5 sola, przetrwac 15 soli"
+        placeholder="Na przykład: ośmioosobowa załoga, habitat 800 m3, burza pyłowa od 5 sola, przetrwać 15 soli"
         style={{ minHeight: 76, marginBottom: 8 }}
       />
       <div className="row" style={{ marginBottom: 10 }}>
         <select value={hint} onChange={(e) => setHint(e.target.value as 'auto' | 'mars' | 'circuits')} style={{ width: 160 }}>
-          <option value="auto">Rozpoznaj swiat sam</option>
-          <option value="mars">Kolonia marsjanska</option>
-          <option value="circuits">Laboratorium obwodow</option>
+          <option value="auto">Rozpoznaj świat sam</option>
+          <option value="mars">Kolonia marsjańska</option>
+          <option value="circuits">Laboratorium obwodów</option>
         </select>
         <button className="btn primary" onClick={() => void generate()} disabled={busy || !prompt.trim()}>
-          {busy ? 'Generowanie...' : 'Zbuduj misje'}
+          {busy ? 'Generowanie...' : 'Zbuduj misję'}
         </button>
         <span className="tiny dim">
           {settings.ai.providerId === 'local' || !settings.ai.allowNetwork ? 'parser lokalny' : settings.ai.providerId}
@@ -80,7 +80,7 @@ export function GeneratorPanel(): React.JSX.Element {
       </div>
 
       <div className="label" style={{ marginBottom: 4 }}>
-        Przyklady
+        Przykłady
       </div>
       <div className="suggestions" style={{ marginBottom: 14 }}>
         {EXAMPLES.map((e) => (
@@ -94,7 +94,7 @@ export function GeneratorPanel(): React.JSX.Element {
         <div className="card">
           <div className="title">{result.scenario.name}</div>
           <div className="sub">
-            {world.name} · zrodlo: {result.source}
+            {world.name} · źródło: {result.source}
           </div>
           <div className="muted" style={{ margin: '7px 0', fontSize: 11.5 }}>
             {result.scenario.summary}
@@ -112,7 +112,7 @@ export function GeneratorPanel(): React.JSX.Element {
           <div className="label" style={{ marginTop: 8 }}>
             Parametry scenariusza
           </div>
-          {Object.keys(result.scenario.params).length === 0 && <div className="tiny dim">• wartosci domyslne swiata</div>}
+          {Object.keys(result.scenario.params).length === 0 && <div className="tiny dim">• wartości domyślne świata</div>}
           {Object.entries(result.scenario.params).map(([k, v]) => {
             const spec = world.params.find((p) => p.key === k);
             return (
@@ -137,7 +137,7 @@ export function GeneratorPanel(): React.JSX.Element {
           {!!result.scenario.injections?.length && (
             <>
               <div className="label" style={{ marginTop: 8 }}>
-                Zaklocenia
+                Zakłócenia
               </div>
               {result.scenario.injections.map((inj, i) => (
                 <div key={i} className="tiny muted">
@@ -168,7 +168,7 @@ export function GeneratorPanel(): React.JSX.Element {
                 toast('success', `Misja „${result.scenario.name}” uruchomiona.`);
               }}
             >
-              Uruchom misje
+              Uruchom misję
             </button>
             <button
               className="btn sm"

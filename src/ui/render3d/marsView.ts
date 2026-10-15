@@ -1,12 +1,12 @@
 /**
- * Wizualizacja kolonii marsjanskiej.
+ * Wizualizacja kolonii marsjańskiej.
  *
- * Scena jest w calosci sterowana obserwablami silnika:
- *  - polozenie Slonca wynika z kata zenitalnego liczonego w modelu,
- *  - zabarwienie mgly i tlumienie swiatla odpowiada intensywnosci burzy,
- *  - jasnosc paneli maleje z poziomem zapylenia,
- *  - przezroczystosc kopuly i kolor wnetrza oddaja cisnienie czastkowe tlenu,
- *  - slupki wskaznikowe pokazuja naladowanie akumulatora, zapas wody i biomase.
+ * Scena jest w całości sterowana obserwablami silnika:
+ *  - położenie Slonca wynika z kata zenitalnego liczonego w modelu,
+ *  - zabarwienie mgly i tłumienie światła odpowiada intensywności burzy,
+ *  - jasność paneli maleje z poziomem zapylenia,
+ *  - przezroczystosc kopuły i kolor wnętrza oddają ciśnienie cząstkowe tlenu,
+ *  - słupki wskaznikowe pokazuja naładowanie akumulatora, zapas wody i biomasę.
  *
  * Styl: niskopoligonowy, matowy, bez tekstur. Jeden akcent kolorystyczny.
  */
@@ -89,7 +89,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
     polar: Math.PI * 0.33,
   });
 
-  // --- Oswietlenie ---
+  // --- Oświetlenie ---
   const sun = new DirectionalLight(0xffeedd, 1.1);
   sun.position.set(40, 60, 20);
   scene.add(sun);
@@ -125,7 +125,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
   pad.position.y = 0.02;
   scene.add(pad);
 
-  // --- Habitat: kopula + modul mieszkalny ---
+  // --- Habitat: kopuła + moduł mieszkalny ---
   const habitat = new Group();
   const domeMat = new MeshStandardMaterial({
     color: VIS.glass,
@@ -157,7 +157,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
   habitat.position.set(0, 0, 0);
   scene.add(habitat);
 
-  // --- Modul techniczny (podtrzymywanie zycia) ---
+  // --- Moduł techniczny (podtrzymywanie życia) ---
   const techMat = new MeshStandardMaterial({ color: VIS.structureDark, roughness: 0.85, flatShading: true });
   const tech = new Group();
   for (const [x, z, w, h, d] of [
@@ -233,7 +233,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
   );
   scene.add(sunMarker);
 
-  // --- Pyl w powietrzu (burza) ---
+  // --- Pył w powietrzu (burza) ---
   const dustVeil = new Mesh(
     new SphereGeometry(150, 16, 12),
     new MeshStandardMaterial({ color: 0x8a6a4a, transparent: true, opacity: 0, side: 1, roughness: 1 })
@@ -247,7 +247,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
     const p = ctx.params;
     const lat = typeof p.latitudeDeg === 'number' ? p.latitudeDeg : 18;
 
-    // Slonce: pozycja z rzeczywistego kata zenitalnego modelu.
+    // Słońce: pozycja z rzeczywistego kata zenitalnego modelu.
     const cosZ = solarCosZenith(ctx.state.t, lat);
     const frac = (ctx.state.t % SOL_SECONDS) / SOL_SECONDS;
     const hourAngle = 2 * Math.PI * (frac - 0.5);
@@ -272,7 +272,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
     (dustVeil.material as MeshStandardMaterial).opacity = 0.05 + 0.4 * storm;
     scene.background = new Color(VIS.bg).lerp(stormTint, 0.3 + 0.45 * storm).lerp(new Color(0x2a2017), 0.3 * day);
 
-    // Panele: ciemnieja z zapyleniem, odwracaja sie za Sloncem.
+    // Panele: ciemnieją z zapyleniem, odwracaja się za Słońcem.
     const dust = (o.dust ?? 0) / 100;
     const panelColor = new Color(0x2a3642).lerp(new Color(0x6b5a46), dust);
     panelMat.color.copy(panelColor);
@@ -282,7 +282,7 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
       pm.rotation.y = Math.sin(hourAngle) * 0.35;
     }
 
-    // Kopula: barwa wnetrza wedlug jakosci atmosfery.
+    // Kopuła: barwa wnętrza według jakości atmosfery.
     const pO2 = o.pO2 ?? 0;
     const pCO2 = o.pCO2 ?? 0;
     const hypoxia = Math.max(0, (16 - pO2) / 16);
@@ -295,14 +295,14 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
     const pulse = 1 + 0.012 * Math.sin(ctx.elapsed * 1.6);
     interior.scale.setScalar(pulse * (0.7 + 0.5 * Math.min(1.4, (o.pTotal ?? 0) / 70)));
 
-    // Lampy upraw: jasnosc proporcjonalna do mocy.
+    // Lampy upraw: jasność proporcjonalna do mocy.
     const lampKw = typeof p.lampPowerKw === 'number' ? p.lampPowerKw : 0;
     const lampOn = Math.min(1, lampKw / 20);
     for (const l of lamps) {
       const mat = l.material as MeshStandardMaterial;
       mat.emissiveIntensity = lampOn * 1.4;
     }
-    // Uprawy: wysokosc i barwa wedlug biomasy.
+    // Uprawy: wysokość i barwa według biomasy.
     const bio = Math.min(1, (o.biomass ?? 0) / 80);
     crops.forEach((c, i) => {
       const local = Math.max(0.05, Math.min(1, bio * 1.4 - i * 0.04));
@@ -323,24 +323,24 @@ export function createMarsView(container: HTMLElement): WorldRenderer {
   }
 
   return {
-    hint: 'Przeciagnij — obrot · Kolko — przyblizenie · Prawy przycisk — przesuniecie',
+    hint: 'Przeciągnij — obrót · Kółko — przybliżenie · Prawy przycisk — przesunięcie',
     legend: (ctx) => {
       const o = ctx.observables;
       return [
-        `Kopula: barwa wnetrza = jakosc atmosfery (zielona w normie, rdzawa przy zagrozeniu)`,
-        `Panele: ciemnieja z zapyleniem (${(o.dust ?? 0).toFixed(0)} %) i obracaja sie za Sloncem`,
-        `Slupki od lewej: akumulator, woda, biomasa, pO2, pCO2`,
+        `Kopuła: barwa wnętrza = jakość atmosfery (zielona w normie, rdzawa przy zagrożeniu)`,
+        `Panele: ciemnieją z zapyleniem (${(o.dust ?? 0).toFixed(0)} %) i obracają się za Słońcem`,
+        `Słupki od lewej: akumulator, woda, biomasa, pO2, pCO2`,
       ];
     },
     overlay: (ctx) => {
       const o = ctx.observables;
       return {
-        big: `${o.sunUp > 0 ? 'DZIEN' : 'NOC'} · sol ${(o.sol ?? 0).toFixed(2)}`,
+        big: `${o.sunUp > 0 ? 'DZIEŃ' : 'NOC'} · sol ${(o.sol ?? 0).toFixed(2)}`,
         lines: [
           `pO2 ${(o.pO2 ?? 0).toFixed(2)} kPa    pCO2 ${(o.pCO2 ?? 0).toFixed(0)} Pa`,
           `T ${(o.tempC ?? 0).toFixed(1)} C (zewn. ${(o.ambientC ?? 0).toFixed(0)} C)`,
-          `PV ${(o.solarKw ?? 0).toFixed(2)} kW   pobor ${(o.loadKw ?? 0).toFixed(2)} kW`,
-          `akumulator ${(o.batterySoC ?? 0).toFixed(1)} %   zaloga ${(o.crewHealth ?? 0).toFixed(0)} %`,
+          `PV ${(o.solarKw ?? 0).toFixed(2)} kW   pobór ${(o.loadKw ?? 0).toFixed(2)} kW`,
+          `akumulator ${(o.batterySoC ?? 0).toFixed(1)} %   załoga ${(o.crewHealth ?? 0).toFixed(0)} %`,
         ],
       };
     },

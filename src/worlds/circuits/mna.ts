@@ -1,16 +1,16 @@
 /**
- * Solver obwodow elektrycznych — zmodyfikowana analiza wezlowa (MNA).
+ * Solver obwodów elektrycznych — zmodyfikowana analiza węzłowa (MNA).
  *
  * Implementacja odpowiada klasycznemu podejsciu stosowanemu w SPICE:
- *  - niewiadomymi sa potencjaly wezlow oraz prady galezi zrodel napieciowych,
- *  - elementy reaktancyjne sa zastepowane modelami towarzyszacymi
- *    (metoda trapezow, 2. rzad dokladnosci),
- *  - elementy nieliniowe (diody) sa linearyzowane metoda Newtona-Raphsona,
- *  - do kazdego wezla dolaczona jest minimalna konduktancja gmin,
+ *  - niewiadomymi są potencjaly węzłów oraz prądy gałęzi źródeł napieciowych,
+ *  - elementy reaktancyjne są zastepowane modelami towarzyszacymi
+ *    (metoda trapezów, 2. rząd dokładności),
+ *  - elementy nieliniowe (diody) są linearyzowane metoda Newtona-Raphsona,
+ *  - do każdego węzła dolaczona jest minimalna konduktancja gmin,
  *    co eliminuje macierze osobliwe przy wezlach wiszacych.
  *
- * Solver nie wie nic o PARADOX — mozna go uzyc samodzielnie i przetestowac
- * wzgledem rozwiazan analitycznych.
+ * Solver nie wie nic o PARADOX — można go uzyc samodzielnie i przetestowac
+ * względem rozwiazan analitycznych.
  */
 
 import { solveLinear, zeros } from '@core/numeric';
@@ -71,9 +71,9 @@ export interface SolveResult {
   /** Potencjaly wezlow [V]; masa zawsze 0. */
   nodes: Record<NodeName, number>;
   /**
-   * Prad plynacy przez kazdy element, dodatni od a do b [A].
-   * Wyjatek: dla zrodel napieciowych raportowany jest prad oddawany
-   * do obwodu zewnetrznego (dodatni = zrodlo zasila uklad), bo taka
+   * Prąd płynący przez każdy element, dodatni od a do b [A].
+   * Wyjątek: dla źródeł napieciowych raportowany jest prąd oddawany
+   * do obwodu zewnętrznego (dodatni = źródło zasila układ), bo taka
    * konwencja jest czytelniejsza w nauczaniu.
    */
   currents: Record<string, number>;
@@ -169,11 +169,11 @@ function stampVCCS(
 }
 
 /**
- * Ograniczanie kroku Newtona na zlaczu p-n (odpowiednik funkcji `pnjlim`
- * ze SPICE). Bez tego wykladnicza charakterystyka diody powoduje
- * przepelnienia i rozbieganie sie iteracji. Kluczowe: ograniczamy ZMIANE
- * napiecia miedzy iteracjami, a nie sama wartosc — inaczej dioda przy duzym
- * pradzie zamienilaby sie w rezystor o stalej konduktancji.
+ * Ograniczanie kroku Newtona na złączu p-n (odpowiednik funkcji `pnjlim`
+ * ze SPICE). Bez tego wykładnicza charakterystyka diody powoduje
+ * przepelnienia i rozbieganie się iteracji. Kluczowe: ograniczamy ZMIANĘ
+ * napięcia między iteracjami, a nie sama wartość — inaczej dioda przy duzym
+ * prądzie zamienilaby się w rezystor o stałej konduktancji.
  */
 export function limitJunction(vNew: number, vOld: number, vt: number, vcrit: number): number {
   if (vNew > vcrit && Math.abs(vNew - vOld) > 2 * vt) {
@@ -189,9 +189,9 @@ export function limitJunction(vNew: number, vOld: number, vt: number, vcrit: num
 /**
  * Model towarzyszacy kondensatora.
  *
- * Pierwszy krok liczony jest metoda Eulera wstecz, bo prad poczatkowy
- * elementu nie jest jeszcze znany (skok napiecia zrodla w chwili t = 0).
- * Kolejne kroki uzywaja metody trapezow — 2. rzad dokladnosci.
+ * Pierwszy krok liczony jest metoda Eulera wstecz, bo prąd początkowy
+ * elementu nie jest jeszcze znany (skok napięcia źródła w chwili t = 0).
+ * Kolejne kroki uzywaja metody trapezów — 2. rząd dokładności.
  */
 export function companionC(
   c: Extract<Component, { kind: 'C' }>,
@@ -235,7 +235,7 @@ export interface StepOptions {
 
 /**
  * Jeden krok analizy. Przy `h > 0` wykonywana jest analiza przejsciowa
- * metoda trapezow; przy `h = 0` — punkt pracy stalopradowej
+ * metoda trapezów; przy `h = 0` — punkt pracy stałoprądowej
  * (kondensatory rozwarte, cewki zwarte).
  */
 export function solveStep(
@@ -255,7 +255,7 @@ export function solveStep(
   const N = nodes.length;
 
   const vsrc = voltageSources(net);
-  // W analizie stalopradowej cewka jest zwarciem — wnosi wlasna niewiadoma.
+  // W analizie stałoprądowej cewka jest zwarciem — wnosi własna niewiadoma.
   const dcInductors = !transient
     ? net.components.filter((c): c is Extract<Component, { kind: 'L' }> => c.kind === 'L')
     : [];
@@ -273,7 +273,7 @@ export function solveStep(
   let x: ReturnType<typeof solveLinear> = new Float64Array(size);
   if (transient) {
     for (const n of nodes) {
-      // Startujemy od poprzednich potencjalow, jesli sa dostepne.
+      // Startujemy od poprzednich potencjałów, jeśli są dostępne.
       const key = `node:${n}`;
       if (key in prev.v) x[idx[n]] = prev.v[key];
     }
@@ -281,7 +281,7 @@ export function solveStep(
 
   let iterations = 0;
   let converged = !nonlinear;
-  // Punkt linearyzacji kazdej diody, przenoszony miedzy iteracjami Newtona.
+  // Punkt linearyzacji każdej diody, przenoszony między iteracjami Newtona.
   const vdPrev: Record<string, number> = {};
   for (const d of diodes) vdPrev[d.id] = prev.v[d.id] ?? 0;
 
@@ -289,7 +289,7 @@ export function solveStep(
     iterations = iter + 1;
     const s: Stamper = { A: zeros(size), z: new Float64Array(size), idx };
 
-    // gmin do kazdego wezla — zabezpieczenie przed macierza osobliwa.
+    // gmin do każdego węzła — zabezpieczenie przed macierza osobliwa.
     for (const n of nodes) stampConductance(s, n, GROUND, GMIN);
 
     let branchCursor = 0;
@@ -316,7 +316,7 @@ export function solveStep(
           break;
         }
         case 'L': {
-          if (!transient) break; // obsluzone jako galaz zwarcia nizej
+          if (!transient) break; // obsluzone jako gałąź zwarcia niżej
           const { geq, ieq } = companionL(c, h, prev);
           stampConductance(s, c.a, c.b, geq);
           stampCurrent(s, c.a, c.b, ieq);
@@ -350,7 +350,7 @@ export function solveStep(
             s.A[ib][k] -= 1;
             s.A[k][ib] -= 1;
           }
-          // Rezystancja wewnetrzna jako element szeregowy w rownaniu galezi.
+          // Rezystancja wewnętrzna jako element szeregowy w równaniu gałęzi.
           s.A[k][k] -= c.rs ?? 0;
           s.z[k] = sourceValue(c, t);
           break;
@@ -358,7 +358,7 @@ export function solveStep(
       }
     }
 
-    // Cewki w analizie stalopradowej: galaz o zerowym napieciu (zwarcie).
+    // Cewki w analizie stałoprądowej: gałąź o zerowym napięciu (zwarcie).
     if (!transient) {
       for (const c of dcInductors) {
         const k = N + branchCursor;
@@ -385,8 +385,8 @@ export function solveStep(
     }
     let delta = 0;
     for (let i = 0; i < size; i++) delta = Math.max(delta, Math.abs(xNew[i] - x[i]));
-    // Rozwiazanie przyjmujemy w calosci; stabilnosc zapewnia ograniczanie
-    // napiecia na zlaczach (limitJunction), a nie tlumienie calego wektora.
+    // Rozwiązanie przyjmujemy w całości; stabilność zapewnia ograniczanie
+    // napięcia na złączach (limitJunction), a nie tłumienie całego wektora.
     x = xNew;
     if (delta < tol) {
       converged = true;
@@ -394,7 +394,7 @@ export function solveStep(
     }
   }
 
-  // --- Odczyt wynikow ---
+  // --- Odczyt wyników ---
   const nodeV: Record<NodeName, number> = { [GROUND]: 0 };
   for (const n of nodes) nodeV[n] = x[idx[n]];
 
@@ -443,7 +443,7 @@ export function solveStep(
         break;
       }
       case 'V':
-        // Prad galezi zrodla jest zdefiniowany jako plynacy od a do b wewnatrz zrodla.
+        // Prąd gałęzi źródła jest zdefiniowany jako płynący od a do b wewnątrz źródła.
         i = -(branchI[c.id] ?? 0);
         break;
     }
@@ -461,12 +461,12 @@ export function solveStep(
 }
 
 /**
- * Rozwiazanie chwilowe w zadanym stanie elementow reaktancyjnych.
+ * Rozwiązanie chwilowe w zadanym stanie elementow reaktancyjnych.
  *
  * Uzywane do wyznaczenia warunkow poczatkowych (chwila t = 0+): kondensator
- * o napieciu v0 zachowuje sie jak zrodlo napiecia v0, a cewka o pradzie i0 —
- * jak zrodlo pradu i0. Realizujemy to krokiem o pomijalnej dlugosci,
- * dzieki czemu uzywamy dokladnie tego samego solvera.
+ * o napięciu v0 zachowuje się jak źródło napięcia v0, a cewka o prądzie i0 —
+ * jak źródło prądu i0. Realizujemy to krokiem o pomijalnej dlugosci,
+ * dzięki czemu uzywamy dokładnie tego samego solvera.
  */
 export function instantaneousSolve(
   net: Netlist,
@@ -479,7 +479,7 @@ export function instantaneousSolve(
     if (c.kind === 'L' && c.id in held.i) iHeld[c.id] = held.i[c.id];
   }
   const r = solveStep(net, t, { v: { ...held.v }, i: iHeld }, { h: TINY });
-  // Wymuszamy zachowanie wielkosci ciaglych: napiecia na C i prady w L.
+  // Wymuszamy zachowanie wielkości ciągłych: napięcia na C i prądy w L.
   for (const c of net.components) {
     if (c.kind === 'C') r.next.v[c.id] = held.v[c.id] ?? 0;
     if (c.kind === 'L') r.next.i[c.id] = held.i[c.id] ?? 0;

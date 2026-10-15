@@ -1,8 +1,8 @@
 /**
  * Rejestracja swiatow dostepnych w PARADOX.
  *
- * Dodanie nowej dziedziny nauki sprowadza sie do zaimportowania modulu
- * i dopisania go do tablicy ponizej. Zadna inna czesc systemu nie wymaga zmian.
+ * Dodanie nowej dziedziny nauki sprowadza się do zaimportowania modulu
+ * i dopisania go do tablicy poniżej. Żadna inna część systemu nie wymaga zmian.
  */
 
 import { registerWorld, hasWorld, listWorlds } from '@core/registry';

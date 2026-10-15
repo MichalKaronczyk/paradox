@@ -1,9 +1,9 @@
 /**
- * Oś czasu PARADOX — historia, cofanie i rozgalezianie rzeczywistosci.
+ * Oś czasu PARADOX — historia, cofanie i rozgalezianie rzeczywistości.
  *
- * Model danych: drzewo galezi. Kazda galaz trzyma pelna liste ramek od
- * momentu rozgalezienia. Dzieki temu kazda galaz da sie odtworzyc i
- * porownac niezaleznie, a zapis do pliku jest trywialny.
+ * Model danych: drzewo gałęzi. Każda gałąź trzyma pełna listę ramek od
+ * momentu rozgałęzienia. Dzięki temu każda gałąź da się odtworzyc i
+ * porównać niezależnie, a zapis do pliku jest trywialny.
  */
 
 import type {
@@ -78,14 +78,14 @@ export function createBranch(
 }
 
 /**
- * Historia symulacji: zbior galezi + wskaznik aktywnej galezi i pozycji.
+ * Historia symulacji: zbiór gałęzi + wskaznik aktywnej gałęzi i pozycji.
  *
  * Niezmienniki:
- *  - `frames` w galezi sa posortowane rosnaco po `index` i ciagle,
- *  - `cursor` zawsze wskazuje istniejaca ramke aktywnej galezi,
- *  - dopisanie ramki, gdy kursor nie jest na koncu, obcina przyszlosc
- *    (klasyczne "undo then act"); aby zachowac stara przyszlosc,
- *    uzytkownik tworzy galaz przez `fork()`.
+ *  - `frames` w gałęzi są posortowane rosnaco po `index` i ciągłe,
+ *  - `cursor` zawsze wskazuje istniejaca ramkę aktywnej gałęzi,
+ *  - dopisanie ramki, gdy kursor nie jest na końcu, obcina przyszłość
+ *    (klasyczne "undo then act"); aby zachowac stara przyszłość,
+ *    użytkownik tworzy gałąź przez `fork()`.
  */
 export class Timeline {
   readonly branches = new Map<string, Branch>();
@@ -103,7 +103,7 @@ export class Timeline {
 
   get active(): Branch {
     const b = this.branches.get(this.activeId);
-    if (!b) throw new Error(`Brak galezi ${this.activeId}`);
+    if (!b) throw new Error(`Brak gałęzi ${this.activeId}`);
     return b;
   }
 
@@ -113,7 +113,7 @@ export class Timeline {
 
   get currentFrame(): Frame {
     const f = this.frames[this.cursor];
-    if (!f) throw new Error('Oś czasu jest pusta — brak ramki biezacej.');
+    if (!f) throw new Error('Oś czasu jest pusta — brak ramki bieżącej.');
     return f;
   }
 
@@ -134,8 +134,8 @@ export class Timeline {
   }
 
   /**
-   * Przerzedzanie: usuwa co druga ramke z najstarszej polowy historii.
-   * Zdarzenia sa zachowywane — ramki ze zdarzeniami nigdy nie znikaja.
+   * Przerzedzanie: usuwa co druga ramkę z najstarszej polowy historii.
+   * Zdarzenia są zachowywane — ramki ze zdarzeniami nigdy nie znikaja.
    */
   private decimate(b: Branch): void {
     const half = Math.floor(b.frames.length / 2);
@@ -169,8 +169,8 @@ export class Timeline {
   }
 
   /**
-   * Tworzy alternatywny przebieg od biezacej pozycji.
-   * Nowa galaz dziedziczy historie do kursora (kopia glęboka ramek stanu).
+   * Tworzy alternatywny przebieg od bieżącej pozycji.
+   * Nowa gałąź dziedziczy historię do kursora (kopia glęboka ramek stanu).
    */
   fork(name: string, params?: ParamBag): Branch {
     const parent = this.active;
@@ -198,7 +198,7 @@ export class Timeline {
 
   switchTo(branchId: string, keepTime = true): void {
     const b = this.branches.get(branchId);
-    if (!b) throw new Error(`Nieznana galaz: ${branchId}`);
+    if (!b) throw new Error(`Nieznana gałąź: ${branchId}`);
     const t = keepTime ? this.currentFrame.t : Number.POSITIVE_INFINITY;
     this.activeId = branchId;
     if (keepTime && Number.isFinite(t)) this.seekTime(t);
@@ -257,14 +257,14 @@ export class Timeline {
   }
 
   static fromJSON(data: { activeId: string; branches: Branch[] }): Timeline {
-    if (!data.branches.length) throw new Error('Plik nie zawiera zadnej galezi.');
+    if (!data.branches.length) throw new Error('Plik nie zawiera żadnej gałęzi.');
     const tl = new Timeline(data.branches[0]);
     tl.branches.clear();
     for (const b of data.branches) tl.branches.set(b.id, b);
     tl.activeId = data.activeId in Object.fromEntries(tl.branches) ? data.activeId : data.branches[0].id;
     if (!tl.branches.has(tl.activeId)) tl.activeId = data.branches[0].id;
     tl.cursor = Math.max(0, tl.active.frames.length - 1);
-    // Licznik musi ominac istniejace identyfikatory, aby nie bylo kolizji.
+    // Licznik musi ominac istniejace identyfikatory, aby nie było kolizji.
     let maxN = 0;
     for (const b of data.branches) {
       const n = parseInt(b.id.replace(/^\D+/, ''), 36);

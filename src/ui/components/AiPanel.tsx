@@ -1,10 +1,10 @@
 /**
  * Panel konwersacji z AI.
  *
- * Kazda odpowiedz pokazuje zrodlo (silnik lokalny albo konkretny model),
- * wynik walidacji liczb wzgledem silnika oraz zweryfikowane eksperymenty
- * z przewidywaniem policzonym przez silnik. Eksperyment da sie zastosowac
- * jednym przyciskiem — najlepiej w nowej galezi czasu.
+ * Każda odpowiedź pokazuje źródło (silnik lokalny albo konkretny model),
+ * wynik walidacji liczb względem silnika oraz zweryfikowane eksperymenty
+ * z przewidywaniem policzonym przez silnik. Eksperyment da się zastosowac
+ * jednym przyciskiem — najlepiej w nowej gałęzi czasu.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -70,15 +70,15 @@ function ExperimentCard({ exp }: { exp: ValidatedExperiment }): React.JSX.Elemen
       {exp.reason && <div className="r acc">{exp.reason}</div>}
       {exp.valid ? (
         <div className="row">
-          <button className="btn sm primary" disabled={applied} onClick={() => apply(true)} title="Utworzy nowa galaz, zeby oryginalny przebieg zostal zachowany">
-            {applied ? 'Zastosowano' : 'Zastosuj w nowej galezi'}
+          <button className="btn sm primary" disabled={applied} onClick={() => apply(true)} title="Utworzy nowa gałąź, żeby oryginalny przebieg zostal zachowany">
+            {applied ? 'Zastosowano' : 'Zastosuj w nowej gałęzi'}
           </button>
-          <button className="btn sm" disabled={applied} onClick={() => apply(false)} title="Zmiana w biezacej galezi">
+          <button className="btn sm" disabled={applied} onClick={() => apply(false)} title="Zmiana w bieżącej gałęzi">
             Tutaj
           </button>
         </div>
       ) : (
-        <div className="tiny acc">Odrzucone przez walidator — nie da sie wykonac w tym swiecie.</div>
+        <div className="tiny acc">Odrzucone przez walidator — nie da się wykonac w tym świecie.</div>
       )}
     </div>
   );
@@ -97,7 +97,7 @@ function Turn({ turn }: { turn: ChatTurn }): React.JSX.Element {
       {v && (
         <div className={`validation ${v.ok ? '' : 'bad'}`}>
           {v.ok ? (
-            <>Walidacja: zgodnosc z silnikiem potwierdzona ({v.checked} {v.checked === 1 ? 'wartosc' : 'wartosci'}).</>
+            <>Walidacja: zgodnosc z silnikiem potwierdzona ({v.checked} {v.checked === 1 ? 'wartość' : 'wartości'}).</>
           ) : (
             <>
               Walidacja wykryla problemy ({v.checked} sprawdzonych):
@@ -166,18 +166,18 @@ export function AiPanel(): React.JSX.Element {
           <div className="prose">
             <h3>Rozmowa o symulacji</h3>
             <p>
-              Pytaj o to, co widzisz. Warstwa AI dostaje <strong>rzeczywisty stan silnika</strong>: wartosci metryk,
-              trendy policzone z historii ramek, liste zdarzen i prawa fizyczne zapisane w modelu.
+              Pytaj o to, co widzisz. Warstwa AI dostaje <strong>rzeczywisty stan silnika</strong>: wartości metryk,
+              trendy policzone z historii ramek, listę zdarzeń i prawa fizyczne zapisane w modelu.
             </p>
             <p>
-              Kazda liczba w odpowiedzi jest porownywana z silnikiem, a kazdy proponowany eksperyment jest
-              sprawdzany wzgledem dozwolonych parametrow i <strong>faktycznie przeliczany</strong>, zeby
-              przewidywany skutek takze pochodzil z obliczen.
+              Każda liczba w odpowiedzi jest porównywana z silnikiem, a każdy proponowany eksperyment jest
+              sprawdzany względem dozwolonych parametrów i <strong>faktycznie przeliczany</strong>, żeby
+              przewidywany skutek także pochodzil z obliczeń.
             </p>
             <p className="dim">
               Aktywny tryb: {settings.ai.providerId === 'local' ? 'silnik lokalny (bez internetu)' : settings.ai.providerId}.{' '}
               <span style={{ cursor: 'pointer', textDecoration: 'underline' }} onClick={() => setPanel('settings')}>
-                Zmien w ustawieniach
+                Zmień w ustawieniach
               </span>
               .
             </p>
@@ -207,7 +207,7 @@ export function AiPanel(): React.JSX.Element {
         )}
         <textarea
           value={draft}
-          placeholder="Zadaj pytanie o biezacy stan symulacji... (Ctrl+Enter wysyla)"
+          placeholder="Zadaj pytanie o bieżący stan symulacji... (Ctrl+Enter wysyła)"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -218,13 +218,13 @@ export function AiPanel(): React.JSX.Element {
         />
         <div className="row">
           <button className="btn primary" onClick={send} disabled={busy || !draft.trim()}>
-            Wyslij
+            Wyślij
           </button>
           <button className="btn ghost sm" onClick={clearConversation} disabled={!conversation.length}>
-            Wyczysc rozmowe
+            Wyczyść rozmowę
           </button>
           <span className="spacer" />
-          <span className="tiny dim">{conversation.length} wpisow</span>
+          <span className="tiny dim">{conversation.length} wpisów</span>
         </div>
       </div>
     </div>

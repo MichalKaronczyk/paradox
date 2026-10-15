@@ -1,11 +1,11 @@
 /**
- * Dostawcy zewnetrzni — wszyscy z darmowym poziomem uzytkowania.
+ * Dostawcy zewnetrzni — wszyscy z darmowym poziomem użytkowania.
  *
  * Czterech z nich korzysta z protokolu zgodnego z OpenAI (`/chat/completions`),
- * Google Gemini ma wlasny format, a Ollama dziala w calosci na komputerze
- * uzytkownika i nie wymaga zadnego klucza.
+ * Google Gemini ma własny format, a Ollama działa w całości na komputerze
+ * użytkownika i nie wymaga żadnego klucza.
  *
- * Zadna z tych integracji nie jest wymagana do dzialania PARADOX — brak
+ * Żadna z tych integracji nie jest wymagana do działania PARADOX — brak
  * klucza oznacza po prostu prace w trybie lokalnym.
  */
 
@@ -50,7 +50,7 @@ function openAiCompatible(opts: {
       const data = await httpJson(`${base}/chat/completions`, body, headers, opts.id, req.timeoutMs);
       const text = data?.choices?.[0]?.message?.content;
       if (typeof text !== 'string') {
-        throw new AiError(`${opts.name}: odpowiedz nie zawiera tresci.`, opts.id);
+        throw new AiError(`${opts.name}: odpowiedź nie zawiera tresci.`, opts.id);
       }
       return { text, model, provider: opts.id };
     },
@@ -79,7 +79,7 @@ export const openRouterProvider = openAiCompatible({
     'mistralai/mistral-7b-instruct:free',
   ],
   needsKey: true,
-  freeNote: 'Modele z koncowka ":free" sa bezplatne. Wymagany darmowy klucz.',
+  freeNote: 'Modele z końcówka ":free" są bezpłatne. Wymagany darmowy klucz.',
   signupUrl: 'https://openrouter.ai/keys',
   extraHeaders: { 'x-title': 'PARADOX Reality Engine' },
 });
@@ -91,13 +91,13 @@ export const ollamaProvider = openAiCompatible({
   defaultModel: 'llama3.2',
   suggestedModels: ['llama3.2', 'qwen2.5:7b', 'mistral'],
   needsKey: false,
-  freeNote: 'Model dziala na komputerze uzytkownika. Bez klucza, bez internetu, bez limitow.',
+  freeNote: 'Model działa na komputerze użytkownika. Bez klucza, bez internetu, bez limitów.',
   signupUrl: 'https://ollama.com/download',
 });
 
 export const customOpenAiProvider = openAiCompatible({
   id: 'custom',
-  name: 'Wlasny serwer zgodny z OpenAI',
+  name: 'Własny serwer zgodny z OpenAI',
   baseUrl: 'http://127.0.0.1:1234/v1',
   defaultModel: 'local-model',
   suggestedModels: ['local-model'],
@@ -140,7 +140,7 @@ export const geminiProvider: AiProvider = {
     );
     const text = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('');
     if (typeof text !== 'string' || !text) {
-      throw new AiError('Gemini: pusta odpowiedz modelu.', 'gemini');
+      throw new AiError('Gemini: pusta odpowiedź modelu.', 'gemini');
     }
     return { text, model, provider: 'gemini' };
   },

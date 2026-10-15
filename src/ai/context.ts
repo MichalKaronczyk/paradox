@@ -1,9 +1,9 @@
 /**
  * Budowa kontekstu dla warstwy AI.
  *
- * Kontekst jest w calosci wyliczony przez silnik: biezace wartosci metryk,
- * trendy policzone z historii ramek, lista zdarzen, dostepne parametry
- * i akcje. Model jezykowy nie dostaje mozliwosci "wymyslenia" liczby —
+ * Kontekst jest w całości wyliczony przez silnik: bieżące wartości metryk,
+ * trendy policzone z historii ramek, lista zdarzeń, dostępne parametry
+ * i akcje. Model językowy nie dostaje możliwości "wymyslenia" liczby —
  * dostaje liczby gotowe i ma je tylko zinterpretowac.
  */
 
@@ -19,7 +19,7 @@ export interface MetricReading {
   /** Zmiana na jednostke czasu wyliczona z ostatnich ramek. */
   trendPerSecond: number;
   /** Slowny opis trendu. */
-  trend: 'rosnie' | 'maleje' | 'stabilne';
+  trend: 'rośnie' | 'maleje' | 'stabilne';
   safe?: [number, number];
   inSafeRange: boolean;
   precision: number;
@@ -72,7 +72,7 @@ export function buildContext(engine: SimulationEngine, focusMetrics?: string[]):
       unit: spec.unit,
       value,
       trendPerSecond: slope,
-      trend: rel < 1e-4 ? 'stabilne' : slope > 0 ? 'rosnie' : 'maleje',
+      trend: rel < 1e-4 ? 'stabilne' : slope > 0 ? 'rośnie' : 'maleje',
       safe: spec.safe,
       inSafeRange: spec.safe ? value >= spec.safe[0] && value <= spec.safe[1] : true,
       precision: spec.precision ?? 3,
@@ -147,15 +147,15 @@ export function contextToPrompt(ctx: SimContext, focus: string[] = []): string {
   const shown = (important.length >= 6 ? important : ctx.metrics).slice(0, 30);
 
   const lines: string[] = [
-    `SWIAT: ${ctx.worldName} — ${ctx.discipline}`,
+    `ŚWIAT: ${ctx.worldName} — ${ctx.discipline}`,
     `SCENARIUSZ: ${ctx.scenarioName}. ${ctx.scenarioSummary}`,
-    `GALAZ CZASU: ${ctx.branchName} (lacznie ${ctx.branchCount})`,
+    `GAŁĄŹ CZASU: ${ctx.branchName} (łącznie ${ctx.branchCount})`,
     `CZAS SYMULACJI: ${ctx.timeLabel}`,
     '',
     'OPIS STANU (wygenerowany przez silnik):',
     ctx.stateSummary,
     '',
-    'ODCZYTY METRYK (wartosci rzeczywiste z silnika):',
+    'ODCZYTY METRYK (wartości rzeczywiste z silnika):',
     ...shown.map(fmt),
   ];
 
@@ -169,11 +169,11 @@ export function contextToPrompt(ctx: SimContext, focus: string[] = []): string {
   if (ctx.objectives.length) {
     lines.push('', 'CELE MISJI:');
     for (const o of ctx.objectives) {
-      lines.push(`  - ${o.label}: ${o.achieved ? 'osiagniety' : o.met ? 'spelniony teraz' : 'niespelniony'} (wartosc ${num(o.value, 3)})`);
+      lines.push(`  - ${o.label}: ${o.achieved ? 'osiągnięty' : o.met ? 'spelniony teraz' : 'niespelniony'} (wartość ${num(o.value, 3)})`);
     }
   }
 
-  lines.push('', 'PARAMETRY, KTORE MOZNA ZMIENIC:');
+  lines.push('', 'PARAMETRY, KTÓRE MOŻNA ZMIENIĆ:');
   for (const p of ctx.params) {
     lines.push(
       `  - ${p.key} (${p.label}) = ${String(p.value)}${p.unit ? ` ${p.unit}` : ''}` +
@@ -181,7 +181,7 @@ export function contextToPrompt(ctx: SimContext, focus: string[] = []): string {
     );
   }
 
-  lines.push('', 'DOSTEPNE AKCJE:');
+  lines.push('', 'DOSTĘPNE AKCJE:');
   for (const a of ctx.actions) {
     lines.push(`  - ${a.id}: ${a.label}${a.args.length ? ` (argumenty: ${a.args.join(', ')})` : ''}`);
   }
@@ -191,7 +191,7 @@ export function contextToPrompt(ctx: SimContext, focus: string[] = []): string {
     for (const l of ctx.laws) lines.push(`  - ${l.metric}: ${l.law}`);
   }
 
-  lines.push('', 'ZNANE BLEDY POZNAWCZE W TYM SWIECIE:');
+  lines.push('', 'ZNANE BŁĘDY POZNAWCZE W TYM ŚWIECIE:');
   for (const mcpt of ctx.misconceptions) lines.push(`  - ${mcpt.id}: ${mcpt.claim}`);
 
   return lines.join('\n');

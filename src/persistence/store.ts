@@ -1,11 +1,11 @@
 /**
- * Magazyn eksperymentow i ustawien.
+ * Magazyn eksperymentów i ustawień.
  *
  * Dwie implementacje tego samego interfejsu:
  *  - `ElectronStore` — pliki w katalogu danych aplikacji (wersja desktopowa),
- *  - `BrowserStore`  — localStorage (tryb deweloperski w przegladarce).
+ *  - `BrowserStore`  — localStorage (tryb deweloperski w przeglądarce).
  *
- * Reszta aplikacji nie wie, z ktorej korzysta.
+ * Reszta aplikacji nie wie, z której korzysta.
  */
 
 import type { ExperimentFile } from '@core/types';
@@ -191,7 +191,7 @@ export class BrowserStore implements Store {
           assertValidFile(parsed);
           resolve(parsed);
         } catch (e) {
-          alert(`Nie udalo sie wczytac pliku: ${(e as Error).message}`);
+          alert(`Nie udało się wczytać pliku: ${(e as Error).message}`);
           resolve(null);
         }
       };

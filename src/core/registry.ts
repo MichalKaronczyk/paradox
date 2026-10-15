@@ -2,7 +2,7 @@
  * Rejestr swiatow.
  *
  * Dodanie nowej dziedziny nauki = zarejestrowanie obiektu `WorldModule`.
- * Reszta systemu (UI, AI, oś czasu, zapis) nie wymaga zadnych zmian.
+ * Reszta systemu (UI, AI, oś czasu, zapis) nie wymaga żadnych zmian.
  */
 
 import type { ScenarioSpec, WorldModule } from './types';
@@ -11,7 +11,7 @@ const worlds = new Map<string, WorldModule>();
 const extraScenarios = new Map<string, ScenarioSpec[]>();
 
 export function registerWorld(w: WorldModule): WorldModule {
-  if (worlds.has(w.id)) throw new Error(`Swiat "${w.id}" jest juz zarejestrowany.`);
+  if (worlds.has(w.id)) throw new Error(`Świat "${w.id}" jest już zarejestrowany.`);
   validateWorld(w);
   worlds.set(w.id, w);
   return w;
@@ -19,7 +19,7 @@ export function registerWorld(w: WorldModule): WorldModule {
 
 export function getWorld(id: string): WorldModule {
   const w = worlds.get(id);
-  if (!w) throw new Error(`Nieznany swiat: ${id}`);
+  if (!w) throw new Error(`Nieznany świat: ${id}`);
   return w;
 }
 
@@ -38,7 +38,7 @@ export function scenariosFor(worldId: string): ScenarioSpec[] {
 }
 
 export function addScenario(s: ScenarioSpec): void {
-  if (!worlds.has(s.worldId)) throw new Error(`Scenariusz wskazuje nieznany swiat: ${s.worldId}`);
+  if (!worlds.has(s.worldId)) throw new Error(`Scenariusz wskazuje nieznany świat: ${s.worldId}`);
   const list = extraScenarios.get(s.worldId) ?? [];
   const i = list.findIndex((x) => x.id === s.id);
   if (i >= 0) list[i] = s;
@@ -67,13 +67,13 @@ export function generatedScenarios(): ScenarioSpec[] {
 export function validateWorld(w: WorldModule): void {
   const problems: string[] = [];
   if (!w.id || !w.name) problems.push('brak id lub nazwy');
-  if (!(w.dt > 0)) problems.push('dt musi byc dodatnie');
+  if (!(w.dt > 0)) problems.push('dt musi być dodatnie');
   const paramKeys = new Set(w.params.map((p) => p.key));
   for (const p of w.params) {
-    if (!(p.key in w.defaultParams)) problems.push(`parametr ${p.key} nie ma wartosci domyslnej`);
+    if (!(p.key in w.defaultParams)) problems.push(`parametr ${p.key} nie ma wartości domyślnej`);
   }
   for (const k of Object.keys(w.defaultParams)) {
-    if (!paramKeys.has(k)) problems.push(`wartosc domyslna ${k} nie ma deklaracji ParamSpec`);
+    if (!paramKeys.has(k)) problems.push(`wartość domyślna ${k} nie ma deklaracji ParamSpec`);
   }
   const metricKeys = new Set(w.metrics.map((m) => m.key));
   for (const m of w.defaultChartMetrics) {
@@ -81,13 +81,13 @@ export function validateWorld(w: WorldModule): void {
   }
   for (const a of w.misconceptions) {
     if (!metricKeys.has(a.focusMetric)) {
-      problems.push(`os bledu ${a.id} wskazuje nieistniejaca metryke ${a.focusMetric}`);
+      problems.push(`oś błędu ${a.id} wskazuje nieistniejąca metrykę ${a.focusMetric}`);
     }
   }
   for (const s of w.scenarios) {
     if (s.worldId !== w.id) problems.push(`scenariusz ${s.id} ma zly worldId`);
     for (const o of s.objectives) {
-      if (!metricKeys.has(o.metric)) problems.push(`cel ${o.id} wskazuje nieistniejaca metryke ${o.metric}`);
+      if (!metricKeys.has(o.metric)) problems.push(`cel ${o.id} wskazuje nieistniejąca metrykę ${o.metric}`);
     }
     for (const k of Object.keys(s.params)) {
       if (!paramKeys.has(k)) problems.push(`scenariusz ${s.id} ustawia nieznany parametr ${k}`);
@@ -98,7 +98,7 @@ export function validateWorld(w: WorldModule): void {
     }
   }
   if (problems.length) {
-    throw new Error(`Modul swiata "${w.id}" nie spelnia kontraktu:\n - ${problems.join('\n - ')}`);
+    throw new Error(`Moduł świata "${w.id}" nie spelnia kontraktu:\n - ${problems.join('\n - ')}`);
   }
 }
 

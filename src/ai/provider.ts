@@ -1,12 +1,12 @@
 /**
- * Warstwa dostawcow AI.
+ * Warstwa dostawców AI.
  *
- * PARADOX dziala zawsze — nawet bez internetu i bez zadnego klucza API.
- * Domyslnym dostawca jest wbudowany silnik lokalny (`local`), ktory buduje
- * wyjasnienia z rzeczywistych wynikow symulacji i z bazy wiedzy dziedzinowej.
+ * PARADOX działa zawsze — nawet bez internetu i bez żadnego klucza API.
+ * Domyslnym dostawca jest wbudowany silnik lokalny (`local`), który buduje
+ * wyjaśnienia z rzeczywistych wyników symulacji i z bazy wiedzy dziedzinowej.
  *
- * Dostawcy zewnetrzni sa opcjonalni. Wszyscy wymienieni nizej maja darmowy
- * poziom uzytkowania albo dzialaja w calosci lokalnie.
+ * Dostawcy zewnetrzni są opcjonalni. Wszyscy wymienieni niżej mają darmowy
+ * poziom użytkowania albo działają w całości lokalnie.
  */
 
 export interface AiMessage {
@@ -85,7 +85,7 @@ export async function httpJson(
     const raw = await res.text();
     if (!res.ok) {
       throw new AiError(
-        `${provider}: odpowiedz ${res.status} ${res.statusText}. ${raw.slice(0, 300)}`,
+        `${provider}: odpowiedź ${res.status} ${res.statusText}. ${raw.slice(0, 300)}`,
         provider,
         res.status
       );
@@ -93,7 +93,7 @@ export async function httpJson(
     try {
       return JSON.parse(raw);
     } catch {
-      throw new AiError(`${provider}: odpowiedz nie jest poprawnym JSON-em.`, provider);
+      throw new AiError(`${provider}: odpowiedź nie jest poprawnym JSON-em.`, provider);
     }
   } catch (e) {
     if (e instanceof AiError) throw e;
@@ -110,9 +110,9 @@ export async function httpJson(
  * Transport zapytan do dostawcy.
  *
  * W aplikacji desktopowej okno nie wykonuje zapytan sieciowych samo —
- * podstawia tu funkcje, ktora przekazuje zadanie procesowi glownemu.
+ * podstawia tu funkcje, która przekazuje zadanie procesowi glownemu.
  * Klucz API nigdy nie opuszcza procesu glownego, a polityka CSP okna
- * moze blokowac wszystkie zewnetrzne hosty.
+ * może blokowac wszystkie zewnętrzne hosty.
  */
 export type ChatTransport = (req: AiRequest, cfg: AiProviderConfig) => Promise<AiResult>;
 

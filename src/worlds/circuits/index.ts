@@ -1,10 +1,10 @@
 /**
- * Swiat 2 — Laboratorium obwodow elektrycznych.
+ * Świat 2 — Laboratorium obwodów elektrycznych.
  *
- * Kazda wartosc prezentowana uzytkownikowi pochodzi z rozwiazania ukladu
- * rownan Kirchhoffa metoda MNA (plik `mna.ts`). Topologia obwodu jest
- * wybierana z zatwierdzonej biblioteki (`topologies.ts`), a wartosci
- * elementow sa parametrami sterowalnymi w czasie rzeczywistym.
+ * Każda wartość prezentowana użytkownikowi pochodzi z rozwiązania układu
+ * równań Kirchhoffa metoda MNA (plik `mna.ts`). Topologia obwodu jest
+ * wybierana z zatwierdzonej biblioteki (`topologies.ts`), a wartości
+ * elementow są parametrami sterowalnymi w czasie rzeczywistym.
  */
 
 import { clamp } from '@core/numeric';
@@ -34,80 +34,80 @@ const TRACKED = ['V1', 'V2', 'R1', 'R2', 'R3', 'C1', 'L1', 'LAMP1', 'LAMP2', 'SW
 const params: ParamSpec[] = [
   {
     key: 'topology',
-    label: 'Uklad',
+    label: 'Układ',
     kind: 'enum',
     options: TOPOLOGIES.map((t) => ({ value: t.id, label: t.name })),
-    group: 'Uklad',
-    help: 'Zatwierdzona topologia obwodu. Zmiana ukladu resetuje stany elementow reaktancyjnych.',
+    group: 'Układ',
+    help: 'Zatwierdzona topologia obwodu. Zmiana układu resetuje stany elementow reaktancyjnych.',
   },
   {
     key: 'vSource',
-    label: 'Napiecie zrodla',
+    label: 'Napięcie źródła',
     kind: 'number',
     unit: 'V',
     min: -60,
     max: 60,
     step: 0.1,
-    group: 'Zrodlo',
-    help: 'Dla przebiegow zmiennych jest to amplituda.',
+    group: 'Źródło',
+    help: 'Dla przebiegów zmiennych jest to amplituda.',
   },
   {
     key: 'vSource2',
-    label: 'Napiecie zrodla 2',
+    label: 'Napięcie źródła 2',
     kind: 'number',
     unit: 'V',
     min: -60,
     max: 60,
     step: 0.1,
-    group: 'Zrodlo',
-    help: 'Uzywane wylacznie w ukladzie dwuoczkowym.',
+    group: 'Źródło',
+    help: 'Uzywane wyłącznie w układzie dwuoczkowym.',
   },
   {
     key: 'waveform',
     label: 'Przebieg',
     kind: 'enum',
     options: [
-      { value: 'dc', label: 'Stale (DC)' },
+      { value: 'dc', label: 'Stałe (DC)' },
       { value: 'sine', label: 'Sinusoidalne' },
-      { value: 'square', label: 'Prostokatne' },
-      { value: 'triangle', label: 'Trojkatne' },
+      { value: 'square', label: 'Prostokątne' },
+      { value: 'triangle', label: 'Trójkątne' },
     ],
-    group: 'Zrodlo',
-    help: 'Ksztalt napiecia zrodla w funkcji czasu.',
+    group: 'Źródło',
+    help: 'Kształt napięcia źródła w funkcji czasu.',
   },
   {
     key: 'frequency',
-    label: 'Czestotliwosc',
+    label: 'Częstotliwość',
     kind: 'number',
     unit: 'Hz',
     min: 0.1,
     max: 2000,
     step: 0.1,
-    group: 'Zrodlo',
-    help: 'Dla przebiegow zmiennych. Przy f = f0 obwod RLC wchodzi w rezonans.',
+    group: 'Źródło',
+    help: 'Dla przebiegów zmiennych. Przy f = f0 obwód RLC wchodzi w rezonans.',
   },
   {
     key: 'rSource',
-    label: 'Rezystancja wewnetrzna',
+    label: 'Rezystancja wewnętrzna',
     kind: 'number',
     unit: 'Ohm',
     min: 0,
     max: 100,
     step: 0.1,
-    group: 'Zrodlo',
-    help: 'Realne zrodlo ma niezerowa rezystancje wewnetrzna — dlatego napiecie na zaciskach spada pod obciazeniem.',
+    group: 'Źródło',
+    help: 'Realne źródło ma niezerowa rezystancje wewnętrzna — dlatego napięcie na zaciskach spada pod obciążeniem.',
   },
   { key: 'r1', label: 'R1', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Rezystancja pierwszego rezystora.' },
   { key: 'r2', label: 'R2', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Rezystancja drugiego rezystora.' },
-  { key: 'r3', label: 'R3', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Rezystancja trzeciego rezystora (uklad dwuoczkowy).' },
-  { key: 'c1uF', label: 'C1', kind: 'number', unit: 'uF', min: 0.001, max: 10000, step: 1, group: 'Elementy', help: 'Pojemnosc kondensatora. Stala czasowa tau = R*C.' },
-  { key: 'l1mH', label: 'L1', kind: 'number', unit: 'mH', min: 0.001, max: 10000, step: 1, group: 'Elementy', help: 'Indukcyjnosc cewki. Stala czasowa tau = L/R.' },
-  { key: 'switchClosed', label: 'Lacznik zwarty', kind: 'boolean', group: 'Elementy', help: 'Rozwarty lacznik ma rezystancje 100 MOhm, zwarty 10 mOhm.' },
-  { key: 'lampResistance', label: 'Rezystancja zarowki', kind: 'number', unit: 'Ohm', min: 0.1, max: 10000, step: 0.5, group: 'Elementy', help: 'Model zarowki jako rezystora o stalej rezystancji.' },
-  { key: 'lampNominalW', label: 'Moc nominalna zarowki', kind: 'number', unit: 'W', min: 0.01, max: 500, step: 0.1, group: 'Elementy', help: 'Przy tej mocy jasnosc wynosi 100 %.' },
-  { key: 'resistorRatedW', label: 'Moc dopuszczalna rezystorow', kind: 'number', unit: 'W', min: 0.01, max: 100, step: 0.05, group: 'Limity', help: 'Przekroczenie oznacza przegrzanie elementu.' },
-  { key: 'capRatedV', label: 'Napiecie dopuszczalne C1', kind: 'number', unit: 'V', min: 1, max: 500, step: 1, group: 'Limity', help: 'Przekroczenie oznacza przebicie dielektryka.' },
-  { key: 'fuseCurrentA', label: 'Prad zadzialania bezpiecznika', kind: 'number', unit: 'A', min: 0.01, max: 50, step: 0.01, group: 'Limity', help: 'Granica pradu zrodla uznawana za awarie.' },
+  { key: 'r3', label: 'R3', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Rezystancja trzeciego rezystora (układ dwuoczkowy).' },
+  { key: 'c1uF', label: 'C1', kind: 'number', unit: 'uF', min: 0.001, max: 10000, step: 1, group: 'Elementy', help: 'Pojemność kondensatora. Stała czasowa tau = R*C.' },
+  { key: 'l1mH', label: 'L1', kind: 'number', unit: 'mH', min: 0.001, max: 10000, step: 1, group: 'Elementy', help: 'Indukcyjność cewki. Stała czasowa tau = L/R.' },
+  { key: 'switchClosed', label: 'Łącznik zwarty', kind: 'boolean', group: 'Elementy', help: 'Rozwarty łącznik ma rezystancje 100 MOhm, zwarty 10 mOhm.' },
+  { key: 'lampResistance', label: 'Rezystancja żarówki', kind: 'number', unit: 'Ohm', min: 0.1, max: 10000, step: 0.5, group: 'Elementy', help: 'Model żarówki jako rezystora o stałej rezystancji.' },
+  { key: 'lampNominalW', label: 'Moc nominalna żarówki', kind: 'number', unit: 'W', min: 0.01, max: 500, step: 0.1, group: 'Elementy', help: 'Przy tej mocy jasność wynosi 100 %.' },
+  { key: 'resistorRatedW', label: 'Moc dopuszczalna rezystorów', kind: 'number', unit: 'W', min: 0.01, max: 100, step: 0.05, group: 'Limity', help: 'Przekroczenie oznacza przegrzanie elementu.' },
+  { key: 'capRatedV', label: 'Napięcie dopuszczalne C1', kind: 'number', unit: 'V', min: 1, max: 500, step: 1, group: 'Limity', help: 'Przekroczenie oznacza przebicie dielektryka.' },
+  { key: 'fuseCurrentA', label: 'Prąd zadzialania bezpiecznika', kind: 'number', unit: 'A', min: 0.01, max: 50, step: 0.01, group: 'Limity', help: 'Granica prądu źródła uznawana za awarie.' },
 ];
 
 const defaultParams: ParamBag = {
@@ -135,63 +135,63 @@ function m(key: string, label: string, unit: string, group: string, description:
 }
 
 const metrics: MetricSpec[] = [
-  m('tms', 'Czas', 'ms', 'Czas', 'Czas symulacji w milisekundach od zamkniecia obwodu.', 3),
-  m('vSrc', 'Napiecie zrodla', 'V', 'Zrodlo', 'Napiecie na zaciskach zrodla — rozni sie od SEM o spadek na rezystancji wewnetrznej.', 4),
-  m('iSrc', 'Prad zrodla', 'A', 'Zrodlo', 'Prad oddawany przez zrodlo do obwodu.', 5),
-  m('pSrc', 'Moc zrodla', 'W', 'Zrodlo', 'Moc dostarczana do obwodu.', 4),
-  m('eSrc', 'Energia zrodla', 'J', 'Zrodlo', 'Skumulowana energia oddana przez zrodlo.', 4),
-  m('vOut', 'Napiecie wyjsciowe', 'V', 'Pomiary', 'Potencjal wezla pomiarowego wzgledem masy.', 4),
-  m('vR1', 'Napiecie na R1', 'V', 'R1', 'Spadek napiecia na pierwszym rezystorze.', 4),
-  m('iR1', 'Prad przez R1', 'A', 'R1', 'Prad plynacy przez pierwszy rezystor.', 5),
-  m('pR1', 'Moc na R1', 'W', 'R1', 'Moc zamieniana na cieplo w R1.', 4),
-  m('vR2', 'Napiecie na R2', 'V', 'R2', 'Spadek napiecia na drugim rezystorze.', 4),
-  m('iR2', 'Prad przez R2', 'A', 'R2', 'Prad plynacy przez drugi rezystor.', 5),
-  m('pR2', 'Moc na R2', 'W', 'R2', 'Moc zamieniana na cieplo w R2.', 4),
-  m('vR3', 'Napiecie na R3', 'V', 'R3', 'Spadek napiecia na trzecim rezystorze.', 4),
-  m('iR3', 'Prad przez R3', 'A', 'R3', 'Prad plynacy przez trzeci rezystor.', 5),
-  m('pR3', 'Moc na R3', 'W', 'R3', 'Moc zamieniana na cieplo w R3.', 4),
-  m('vC1', 'Napiecie na C1', 'V', 'Kondensator', 'Napiecie kondensatora — wielkosc ciagla, nie moze zmienic sie skokowo.', 4),
-  m('iC1', 'Prad kondensatora', 'A', 'Kondensator', 'i = C * dv/dt. W stanie ustalonym dazy do zera.', 5),
+  m('tms', 'Czas', 'ms', 'Czas', 'Czas symulacji w milisekundach od zamknięcia obwodu.', 3),
+  m('vSrc', 'Napięcie źródła', 'V', 'Źródło', 'Napięcie na zaciskach źródła — różni się od SEM o spadek na rezystancji wewnętrznej.', 4),
+  m('iSrc', 'Prąd źródła', 'A', 'Źródło', 'Prąd oddawany przez źródło do obwodu.', 5),
+  m('pSrc', 'Moc źródła', 'W', 'Źródło', 'Moc dostarczana do obwodu.', 4),
+  m('eSrc', 'Energia źródła', 'J', 'Źródło', 'Skumulowana energia oddana przez źródło.', 4),
+  m('vOut', 'Napięcie wyjściowe', 'V', 'Pomiary', 'Potencjał węzła pomiarowego względem masy.', 4),
+  m('vR1', 'Napięcie na R1', 'V', 'R1', 'Spadek napięcia na pierwszym rezystorze.', 4),
+  m('iR1', 'Prąd przez R1', 'A', 'R1', 'Prąd płynący przez pierwszy rezystor.', 5),
+  m('pR1', 'Moc na R1', 'W', 'R1', 'Moc zamieniana na ciepło w R1.', 4),
+  m('vR2', 'Napięcie na R2', 'V', 'R2', 'Spadek napięcia na drugim rezystorze.', 4),
+  m('iR2', 'Prąd przez R2', 'A', 'R2', 'Prąd płynący przez drugi rezystor.', 5),
+  m('pR2', 'Moc na R2', 'W', 'R2', 'Moc zamieniana na ciepło w R2.', 4),
+  m('vR3', 'Napięcie na R3', 'V', 'R3', 'Spadek napięcia na trzecim rezystorze.', 4),
+  m('iR3', 'Prąd przez R3', 'A', 'R3', 'Prąd płynący przez trzeci rezystor.', 5),
+  m('pR3', 'Moc na R3', 'W', 'R3', 'Moc zamieniana na ciepło w R3.', 4),
+  m('vC1', 'Napięcie na C1', 'V', 'Kondensator', 'Napięcie kondensatora — wielkość ciągła, nie może zmienić się skokowo.', 4),
+  m('iC1', 'Prąd kondensatora', 'A', 'Kondensator', 'i = C * dv/dt. W stanie ustalonym dazy do zera.', 5),
   m('eC1', 'Energia w C1', 'J', 'Kondensator', 'E = 0,5 * C * U^2.', 6),
-  m('vL1', 'Napiecie na L1', 'V', 'Cewka', 'u = L * di/dt. Przy skoku pradu pojawia sie przepiecie.', 4),
-  m('iL1', 'Prad cewki', 'A', 'Cewka', 'Wielkosc ciagla — nie moze zmienic sie skokowo.', 5),
+  m('vL1', 'Napięcie na L1', 'V', 'Cewka', 'u = L * di/dt. Przy skoku prądu pojawia się przepięcie.', 4),
+  m('iL1', 'Prąd cewki', 'A', 'Cewka', 'Wielkość ciągła — nie może zmienić się skokowo.', 5),
   m('eL1', 'Energia w L1', 'J', 'Cewka', 'E = 0,5 * L * I^2.', 6),
-  m('lamp1', 'Jasnosc zarowki 1', '%', 'Zarowki', 'Stosunek mocy chwilowej do mocy nominalnej.', 1, { domain: [0, 150], safe: [0, 110] }),
-  m('lamp2', 'Jasnosc zarowki 2', '%', 'Zarowki', 'Stosunek mocy chwilowej do mocy nominalnej.', 1, { domain: [0, 150], safe: [0, 110] }),
+  m('lamp1', 'Jasność żarówki 1', '%', 'Żarówki', 'Stosunek mocy chwilowej do mocy nominalnej.', 1, { domain: [0, 150], safe: [0, 110] }),
+  m('lamp2', 'Jasność żarówki 2', '%', 'Żarówki', 'Stosunek mocy chwilowej do mocy nominalnej.', 1, { domain: [0, 150], safe: [0, 110] }),
   m('pTotal', 'Moc tracona', 'W', 'Bilans', 'Suma mocy wydzielanej na wszystkich elementach pasywnych.', 4),
-  m('eTotal', 'Energia rozproszona', 'J', 'Bilans', 'Skumulowana energia zamieniona na cieplo.', 4),
-  m('powerError', 'Blad bilansu mocy', 'W', 'Bilans', 'Moc zrodel minus moc odbiornikow. Dla poprawnego modelu jest bliska zeru.', 8),
-  m('rEq', 'Rezystancja zastepcza', 'Ohm', 'Bilans', 'Stosunek napiecia zrodla do jego pradu.', 2),
-  m('tau', 'Stala czasowa', 'ms', 'Charakterystyka', 'tau = R*C dla obwodu RC, tau = L/R dla obwodu RL.', 4),
-  m('fRes', 'Czestotliwosc charakterystyczna', 'Hz', 'Charakterystyka', 'f0 = 1/(2*pi*sqrt(L*C)) dla RLC, fg = 1/(2*pi*R*C) dla filtru RC.', 3),
-  m('vPeak', 'Szczytowe napiecie wyjscia', 'V', 'Pomiary', 'Najwieksza zarejestrowana wartosc bezwzgledna napiecia wyjsciowego.', 4),
-  m('iPeak', 'Szczytowy prad zrodla', 'A', 'Pomiary', 'Najwieksza zarejestrowana wartosc bezwzgledna pradu zrodla.', 5),
-  m('iterations', 'Iteracje Newtona', '', 'Solver', 'Liczba iteracji potrzebnych do zbieznosci w ostatnim kroku.', 0),
-  m('converged', 'Zbieznosc', '0/1', 'Solver', '1 oznacza, ze solver osiagnal zalozona tolerancje.', 0),
+  m('eTotal', 'Energia rozproszona', 'J', 'Bilans', 'Skumulowana energia zamieniona na ciepło.', 4),
+  m('powerError', 'Błąd bilansu mocy', 'W', 'Bilans', 'Moc źródeł minus moc odbiornikow. Dla poprawnego modelu jest bliska zeru.', 8),
+  m('rEq', 'Rezystancja zastępcza', 'Ohm', 'Bilans', 'Stosunek napięcia źródła do jego prądu.', 2),
+  m('tau', 'Stała czasowa', 'ms', 'Charakterystyka', 'tau = R*C dla obwodu RC, tau = L/R dla obwodu RL.', 4),
+  m('fRes', 'Częstotliwość charakterystyczna', 'Hz', 'Charakterystyka', 'f0 = 1/(2*pi*sqrt(L*C)) dla RLC, fg = 1/(2*pi*R*C) dla filtru RC.', 3),
+  m('vPeak', 'Szczytowe napięcie wyjścia', 'V', 'Pomiary', 'Największa zarejestrowana wartość bezwzgledna napięcia wyjściowego.', 4),
+  m('iPeak', 'Szczytowy prąd źródła', 'A', 'Pomiary', 'Największa zarejestrowana wartość bezwzgledna prądu źródła.', 5),
+  m('iterations', 'Iteracje Newtona', '', 'Solver', 'Liczba iteracji potrzebnych do zbieżności w ostatnim kroku.', 0),
+  m('converged', 'Zbieznosc', '0/1', 'Solver', '1 oznacza, że solver osiągnął założoną tolerancje.', 0),
 ];
 
 const actions: ActionSpec[] = [
-  { id: 'toggle_switch', label: 'Przelacz lacznik', description: 'Zwiera lub rozwiera obwod. To najprostszy sposob obserwacji stanu nieustalonego.', group: 'Obsluga' },
-  { id: 'discharge_capacitor', label: 'Rozladuj kondensator', description: 'Zeruje napiecie na C1 bez zmiany pozostalego stanu obwodu.', group: 'Obsluga' },
-  { id: 'reset_transients', label: 'Wyzeruj stany nieustalone', description: 'Zeruje napiecia kondensatorow i prady cewek — jak po calkowitym rozladowaniu ukladu.', group: 'Obsluga' },
+  { id: 'toggle_switch', label: 'Przełącz łącznik', description: 'Zwiera lub rozwiera obwód. To najprostszy sposób obserwacji stanu nieustalonego.', group: 'Obsluga' },
+  { id: 'discharge_capacitor', label: 'Rozładuj kondensator', description: 'Zeruje napięcie na C1 bez zmiany pozostalego stanu obwodu.', group: 'Obsluga' },
+  { id: 'reset_transients', label: 'Wyzeruj stany nieustalone', description: 'Zeruje napięcia kondensatorów i prądy cewek — jak po całkowitym rozładowaniu układu.', group: 'Obsluga' },
   {
     id: 'set_source',
-    label: 'Ustaw napiecie zrodla',
-    description: 'Skokowa zmiana napiecia zasilania.',
-    args: [{ key: 'volts', label: 'Napiecie', kind: 'number', unit: 'V', min: -60, max: 60, step: 0.1, group: 'Zrodlo', help: 'Nowa wartosc SEM zrodla.' }],
-    group: 'Zrodlo',
+    label: 'Ustaw napięcie źródła',
+    description: 'Skokowa zmiana napięcia zasilania.',
+    args: [{ key: 'volts', label: 'Napięcie', kind: 'number', unit: 'V', min: -60, max: 60, step: 0.1, group: 'Źródło', help: 'Nowa wartość SEM źródła.' }],
+    group: 'Źródło',
   },
   {
     id: 'swap_resistor',
-    label: 'Wymien rezystor',
-    description: 'Podmienia wartosc wybranego rezystora — podstawowy eksperyment porownawczy.',
+    label: 'Wymień rezystor',
+    description: 'Podmienia wartość wybranego rezystora — podstawowy eksperyment porównawczy.',
     args: [
       { key: 'which', label: 'Rezystor', kind: 'enum', options: [{ value: 1, label: 'R1' }, { value: 2, label: 'R2' }, { value: 3, label: 'R3' }], group: 'Elementy', help: 'Numer rezystora.' },
-      { key: 'ohms', label: 'Nowa wartosc', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Nowa rezystancja.' },
+      { key: 'ohms', label: 'Nowa wartość', kind: 'number', unit: 'Ohm', min: 0.1, max: 100000, step: 1, group: 'Elementy', help: 'Nowa rezystancja.' },
     ],
     group: 'Elementy',
   },
-  { id: 'short_r1', label: 'Zewrzyj R1', description: 'Zastepuje R1 przewodem o rezystancji 10 mOhm — typowa awaria i typowy blad montazowy.', group: 'Awarie' },
+  { id: 'short_r1', label: 'Zewrzyj R1', description: 'Zastepuje R1 przewodem o rezystancji 10 mOhm — typowa awaria i typowy błąd montazowy.', group: 'Awarie' },
 ];
 
 const events: EventRule[] = [
@@ -201,7 +201,7 @@ const events: EventRule[] = [
     test: (o, s) => {
       const limit = typeof s.modes.fuse === 'number' ? s.modes.fuse : 0;
       return limit > 0 && Math.abs(o.iSrc) > limit
-        ? `Przekroczony prad dopuszczalny: ${Math.abs(o.iSrc).toFixed(3)} A przy granicy ${limit.toFixed(2)} A.`
+        ? `Przekroczony prąd dopuszczalny: ${Math.abs(o.iSrc).toFixed(3)} A przy granicy ${limit.toFixed(2)} A.`
         : null;
     },
     data: (o) => ({ iSrc: o.iSrc, rEq: o.rEq }),
@@ -213,7 +213,7 @@ const events: EventRule[] = [
       const rated = typeof s.modes.rated === 'number' ? s.modes.rated : 0;
       const worst = Math.max(o.pR1, o.pR2, o.pR3);
       return rated > 0 && worst > rated
-        ? `Przeciazenie rezystora: ${worst.toFixed(3)} W przy mocy dopuszczalnej ${rated.toFixed(2)} W.`
+        ? `Przeciążenie rezystora: ${worst.toFixed(3)} W przy mocy dopuszczalnej ${rated.toFixed(2)} W.`
         : null;
     },
     data: (o) => ({ pR1: o.pR1, pR2: o.pR2, pR3: o.pR3 }),
@@ -224,7 +224,7 @@ const events: EventRule[] = [
     test: (o, s) => {
       const rated = typeof s.modes.capRated === 'number' ? s.modes.capRated : 0;
       return rated > 0 && Math.abs(o.vC1) > rated
-        ? `Przekroczone napiecie dopuszczalne kondensatora: ${Math.abs(o.vC1).toFixed(2)} V przy ${rated.toFixed(0)} V.`
+        ? `Przekroczone napięcie dopuszczalne kondensatora: ${Math.abs(o.vC1).toFixed(2)} V przy ${rated.toFixed(0)} V.`
         : null;
     },
     data: (o) => ({ vC1: o.vC1 }),
@@ -232,25 +232,25 @@ const events: EventRule[] = [
   {
     code: 'lamp_overload',
     severity: 'warning',
-    test: (o) => (Math.max(o.lamp1, o.lamp2) > 130 ? `Zarowka pracuje przy ${Math.max(o.lamp1, o.lamp2).toFixed(0)} % mocy nominalnej — grozi przepaleniem.` : null),
+    test: (o) => (Math.max(o.lamp1, o.lamp2) > 130 ? `Żarówka pracuje przy ${Math.max(o.lamp1, o.lamp2).toFixed(0)} % mocy nominalnej — grozi przepaleniem.` : null),
     data: (o) => ({ lamp1: o.lamp1, lamp2: o.lamp2 }),
   },
   {
     code: 'short_circuit',
     severity: 'critical',
-    test: (o) => (o.rEq < 1 && Math.abs(o.iSrc) > 0.001 ? `Zwarcie: rezystancja zastepcza ${o.rEq.toFixed(3)} Ohm, prad ${Math.abs(o.iSrc).toFixed(2)} A.` : null),
+    test: (o) => (o.rEq < 1 && Math.abs(o.iSrc) > 0.001 ? `Zwarcie: rezystancja zastępcza ${o.rEq.toFixed(3)} Ohm, prąd ${Math.abs(o.iSrc).toFixed(2)} A.` : null),
     data: (o) => ({ rEq: o.rEq, iSrc: o.iSrc }),
   },
   {
     code: 'open_circuit',
     severity: 'info',
-    test: (o) => (Math.abs(o.iSrc) < 1e-6 && Math.abs(o.vSrc) > 0.5 ? 'Obwod otwarty — prad praktycznie nie plynie mimo obecnosci napiecia.' : null),
+    test: (o) => (Math.abs(o.iSrc) < 1e-6 && Math.abs(o.vSrc) > 0.5 ? 'Obwód otwarty — prąd praktycznie nie płynie mimo obecnosci napięcia.' : null),
     data: (o) => ({ iSrc: o.iSrc, vSrc: o.vSrc }),
   },
   {
     code: 'not_converged',
     severity: 'warning',
-    test: (o) => (o.converged < 1 ? `Solver nie osiagnal tolerancji w ${o.iterations.toFixed(0)} iteracjach — wynik moze byc niedokladny.` : null),
+    test: (o) => (o.converged < 1 ? `Solver nie osiągnął tolerancji w ${o.iterations.toFixed(0)} iteracjach — wynik może być niedokladny.` : null),
     data: (o) => ({ iterations: o.iterations }),
   },
   {
@@ -258,7 +258,7 @@ const events: EventRule[] = [
     severity: 'info',
     test: (o) =>
       Math.abs(o.iC1) < 1e-7 && Math.abs(o.vC1) > 0.01
-        ? `Stan ustalony: prad kondensatora ponizej 0,1 uA, napiecie ${o.vC1.toFixed(3)} V.`
+        ? `Stan ustalony: prąd kondensatora poniżej 0,1 uA, napięcie ${o.vC1.toFixed(3)} V.`
         : null,
     data: (o) => ({ vC1: o.vC1, iC1: o.iC1 }),
   },
@@ -267,49 +267,49 @@ const events: EventRule[] = [
 const misconceptions: MisconceptionAxis[] = [
   {
     id: 'current-consumed',
-    label: 'Prad zuzywa sie w obwodzie',
-    claim: 'Za kazdym odbiornikiem plynie mniej pradu, bo czesc pradu zostaje w elemencie.',
-    reality: 'I prawo Kirchhoffa: w galezi szeregowej prad jest wszedzie taki sam. Zuzywana jest energia, nie ladunek.',
+    label: 'Prąd zużywa się w obwodzie',
+    claim: 'Za każdym odbiornikiem płynie mniej prądu, bo część prądu zostaje w elemencie.',
+    reality: 'I prawo Kirchhoffa: w gałęzi szeregowej prąd jest wszędzie taki sam. Zużywana jest energia, nie ładunek.',
     focusMetric: 'iR2',
     patch: (f) => ({ ...f, current_consumed: true }),
   },
   {
     id: 'voltage-splits-equally',
-    label: 'Napiecie dzieli sie po rowno',
-    claim: 'Jesli w szeregu sa dwa elementy, kazdy dostaje polowe napiecia — niezaleznie od rezystancji.',
-    reality: 'Spadek napiecia jest proporcjonalny do rezystancji: U_i = I * R_i. Rowny podzial zachodzi tylko dla rownych rezystancji.',
+    label: 'Napięcie dzieli się po równo',
+    claim: 'Jeśli w szeregu są dwa elementy, każdy dostaje polowe napięcia — niezależnie od rezystancji.',
+    reality: 'Spadek napięcia jest proporcjonalny do rezystancji: U_i = I * R_i. Równy podział zachodzi tylko dla równych rezystancji.',
     focusMetric: 'vR2',
     patch: (f) => ({ ...f, voltage_splits_equally: true }),
   },
   {
     id: 'capacitor-instant',
-    label: 'Kondensator laduje sie natychmiast',
-    claim: 'Po zamknieciu obwodu kondensator od razu ma napiecie zrodla.',
-    reality: 'Napiecie narasta wykladniczo: u(t) = U*(1 - e^(-t/RC)). Po jednej stalej czasowej to dopiero 63 % wartosci koncowej. Model hipotezy pomija ograniczenie pradu ladowania przez rezystancje szeregowa, przez co stala czasowa jest dwiescie razy krotsza.',
+    label: 'Kondensator ładuje się natychmiast',
+    claim: 'Po zamknięciu obwodu kondensator od razu ma napięcie źródła.',
+    reality: 'Napięcie narasta wykładniczo: u(t) = U*(1 - e^(-t/RC)). Po jednej stałej czasowej to dopiero 63 % wartości końcowej. Model hipotezy pomija ograniczenie prądu ładowania przez rezystancje szeregowa, przez co stała czasowa jest dwiescie razy krotsza.',
     focusMetric: 'vC1',
     patch: (f) => ({ ...f, capacitor_instant: true }),
   },
   {
     id: 'battery-constant-current',
-    label: 'Bateria daje staly prad',
-    claim: 'Zrodlo zawsze oddaje tyle samo pradu, niezaleznie od tego, co do niego podlaczymy.',
-    reality: 'Zrodlo napieciowe utrzymuje napiecie; prad wynika z prawa Ohma dla calego obwodu i zmienia sie wraz z obciazeniem.',
+    label: 'Bateria daje stały prąd',
+    claim: 'Źródło zawsze oddaje tyle samo prądu, niezależnie od tego, co do niego podlaczymy.',
+    reality: 'Źródło napięciowe utrzymuje napięcie; prąd wynika z prawa Ohma dla całego obwodu i zmienia się wraz z obciążeniem.',
     focusMetric: 'vSrc',
     patch: (f) => ({ ...f, battery_constant_current: true }),
   },
   {
     id: 'inductor-is-wire',
-    label: 'Cewka to zwykly drut',
-    claim: 'Cewka to kawalek nawinietego przewodu, wiec w obwodzie nic nie zmienia.',
-    reality: 'Cewka przeciwstawia sie zmianom pradu: u = L*di/dt. Prad narasta ze stala czasowa L/R, a przy przerwaniu obwodu powstaje przepiecie.',
+    label: 'Cewka to zwykły drut',
+    claim: 'Cewka to kawalek nawinietego przewodu, więc w obwodzie nic nie zmienia.',
+    reality: 'Cewka przeciwstawia się zmianom prądu: u = L*di/dt. Prad narasta ze stala czasowa L/R, a przy przerwaniu obwodu powstaje przepięcie.',
     focusMetric: 'iL1',
     patch: (f) => ({ ...f, inductor_is_wire: true }),
   },
   {
     id: 'parallel-adds-resistance',
-    label: 'Kazdy dodatkowy odbiornik zwieksza opor',
-    claim: 'Druga zarowka dolozona do obwodu zwieksza opor, wiec prad zrodla zmaleje, a obie beda swiecic slabiej.',
-    reality: 'Polaczenie rownolegle zmniejsza rezystancje zastepcza, wiec prad zrodla rosnie. Jasnosc spada tylko przez spadek na rezystancji wewnetrznej.',
+    label: 'Każdy dodatkowy odbiornik zwiększa opór',
+    claim: 'Druga żarówka dolozona do obwodu zwiększa opór, więc prąd źródła zmaleje, a obie będą swiecic slabiej.',
+    reality: 'Połączenie równoległe zmniejsza rezystancje zastępcza, więc prąd źródła rośnie. Jasność spada tylko przez spadek na rezystancji wewnętrznej.',
     focusMetric: 'iSrc',
     patch: (f) => ({ ...f, parallel_adds_resistance: true }),
   },
@@ -319,48 +319,48 @@ const scenarios: ScenarioSpec[] = [
   {
     id: 'circ-divider',
     worldId: 'circuits',
-    name: 'Dzielnik napiecia',
-    summary: 'Zmierz, jak napiecie rozklada sie na dwoch rezystorach i sprawdz, kiedy podzial jest rowny.',
+    name: 'Dzielnik napięcia',
+    summary: 'Zmierz, jak napięcie rozklada się na dwoch rezystorach i sprawdź, kiedy podział jest równy.',
     params: { topology: 'divider', vSource: 12, r1: 1000, r2: 2200, waveform: 'dc' },
     objectives: [
-      { id: 'vout', label: 'Napiecie wyjsciowe w przedziale 7,9-8,3 V', metric: 'vOut', comparator: 'between', value: 7.9, value2: 8.3 },
-      { id: 'power', label: 'Moc na R1 ponizej 0,5 W', metric: 'pR1', comparator: '<=', value: 0.5 },
+      { id: 'vout', label: 'Napięcie wyjściowe w przedziale 7,9-8,3 V', metric: 'vOut', comparator: 'between', value: 7.9, value2: 8.3 },
+      { id: 'power', label: 'Moc na R1 poniżej 0,5 W', metric: 'pR1', comparator: '<=', value: 0.5 },
     ],
   },
   {
     id: 'circ-rc',
     worldId: 'circuits',
-    name: 'Ladowanie kondensatora',
+    name: 'Ładowanie kondensatora',
     summary:
-      'Obwod RC ze stala czasowa 100 ms. Zaobserwuj, po jakim czasie napiecie osiaga 63 %, a po jakim 99 % wartosci koncowej.',
+      'Obwód RC ze stała czasowa 100 ms. Zaobserwuj, po jakim czasie napięcie osiąga 63 %, a po jakim 99 % wartości końcowej.',
     params: { topology: 'rc', vSource: 10, r1: 1000, c1uF: 100, switchClosed: true, capRatedV: 25 },
     objectives: [
-      { id: 'charge', label: 'Napiecie na C1 powyzej 9,9 V', metric: 'vC1', comparator: '>=', value: 9.9 },
-      { id: 'steady', label: 'Energia zgromadzona w C1 powyzej 4,9 mJ', metric: 'eC1', comparator: '>=', value: 0.0049 },
+      { id: 'charge', label: 'Napięcie na C1 powyżej 9,9 V', metric: 'vC1', comparator: '>=', value: 9.9 },
+      { id: 'steady', label: 'Energia zgromadzona w C1 powyżej 4,9 mJ', metric: 'eC1', comparator: '>=', value: 0.0049 },
     ],
   },
   {
     id: 'circ-rlc',
     worldId: 'circuits',
-    name: 'Obwod drgajacy RLC',
+    name: 'Obwód drgający RLC',
     summary:
-      'Szeregowy RLC o czestotliwosci wlasnej okolo 15,9 Hz. Dobierz rezystancje tak, aby uzyskac tlumienie krytyczne.',
+      'Szeregowy RLC o częstotliwości własnej około 15,9 Hz. Dobierz rezystancje tak, aby uzyskać tłumienie krytyczne.',
     params: { topology: 'rlc', vSource: 10, r1: 20, l1mH: 1000, c1uF: 100, switchClosed: true, capRatedV: 50 },
     objectives: [
-      { id: 'osc', label: 'Napiecie na C1 przekracza 15 V (przeregulowanie)', metric: 'vC1', comparator: '>=', value: 15 },
-      { id: 'energy', label: 'Energia zgromadzona w C1 powyzej 10 mJ', metric: 'eC1', comparator: '>=', value: 0.01 },
+      { id: 'osc', label: 'Napięcie na C1 przekracza 15 V (przeregulowanie)', metric: 'vC1', comparator: '>=', value: 15 },
+      { id: 'energy', label: 'Energia zgromadzona w C1 powyżej 10 mJ', metric: 'eC1', comparator: '>=', value: 0.01 },
     ],
   },
   {
     id: 'circ-lamps',
     worldId: 'circuits',
-    name: 'Dwie zarowki',
+    name: 'Dwie żarówki',
     summary:
-      'Czy po dolaczeniu drugiej zarowki rownolegle pierwsza przygasnie? Zmierz prad zrodla i jasnosc obu zarowek.',
+      'Czy po dolaczeniu drugiej żarówki równoległe pierwsza przygasnie? Zmierz prąd źródła i jasność obu żarówek.',
     params: { topology: 'lamps-parallel', vSource: 12, rSource: 1.2, lampResistance: 24, lampNominalW: 6, fuseCurrentA: 3 },
     objectives: [
-      { id: 'bright', label: 'Obie zarowki swieca powyzej 70 %', metric: 'lamp1', comparator: '>=', value: 70 },
-      { id: 'fuse', label: 'Prad zrodla ponizej 3 A', metric: 'iSrc', comparator: '<=', value: 3 },
+      { id: 'bright', label: 'Obie żarówki swieca powyżej 70 %', metric: 'lamp1', comparator: '>=', value: 70 },
+      { id: 'fuse', label: 'Prąd źródła poniżej 3 A', metric: 'iSrc', comparator: '<=', value: 3 },
     ],
   },
   {
@@ -368,11 +368,11 @@ const scenarios: ScenarioSpec[] = [
     worldId: 'circuits',
     name: 'Prostownik mostkowy',
     summary:
-      'Zamien napiecie przemienne 12 V / 50 Hz na stale. Dobierz pojemnosc filtru tak, aby tetnienia byly mniejsze niz 1 V.',
+      'Zamien napięcie przemienne 12 V / 50 Hz na stałe. Dobierz pojemność filtru tak, aby tętnienia były mniejsze niż 1 V.',
     params: { topology: 'rectifier', vSource: 12, frequency: 50, waveform: 'sine', r1: 470, c1uF: 470, capRatedV: 50 },
     objectives: [
-      { id: 'dc', label: 'Napiecie wyjsciowe powyzej 9 V', metric: 'vOut', comparator: '>=', value: 9 },
-      { id: 'load', label: 'Moc obciazenia powyzej 0,15 W', metric: 'pR1', comparator: '>=', value: 0.15 },
+      { id: 'dc', label: 'Napięcie wyjściowe powyżej 9 V', metric: 'vOut', comparator: '>=', value: 9 },
+      { id: 'load', label: 'Moc obciążenia powyżej 0,15 W', metric: 'pR1', comparator: '>=', value: 0.15 },
     ],
   },
   {
@@ -380,16 +380,16 @@ const scenarios: ScenarioSpec[] = [
     worldId: 'circuits',
     name: 'Dwa oczka Kirchhoffa',
     summary:
-      'Dwa zrodla pracujace na wspolny rezystor. Sprawdz, ze suma pradow doplywajacych do wezla jest rowna zeru.',
+      'Dwa źródła pracujace na wspolny rezystor. Sprawdź, że suma prądów doplywajacych do węzła jest równa zeru.',
     params: { topology: 'two-loop', vSource: 12, vSource2: 6, r1: 100, r2: 220, r3: 150 },
     objectives: [
-      { id: 'kcl', label: 'Blad bilansu mocy ponizej 1 mW', metric: 'powerError', comparator: '<=', value: 0.001 },
-      { id: 'mid', label: 'Potencjal wezla srodkowego powyzej 5 V', metric: 'vOut', comparator: '>=', value: 5 },
+      { id: 'kcl', label: 'Błąd bilansu mocy poniżej 1 mW', metric: 'powerError', comparator: '<=', value: 0.001 },
+      { id: 'mid', label: 'Potencjał węzła środkowego powyżej 5 V', metric: 'vOut', comparator: '>=', value: 5 },
     ],
   },
 ];
 
-// --- Pomost miedzy SimState a stanem solvera ---
+// --- Pomost między SimState a stanem solvera ---
 
 function stateToReactive(s: SimState): ReactiveState {
   const v: Record<string, number> = {};
@@ -453,7 +453,7 @@ function step(s: SimState, paramBag: ParamBag, dt: number): SimState {
   const t = s.t + dt;
   const { result, next } = solveStep(net, t, prev, { h: dt });
   const vars: Record<string, number> = { ...s.vars };
-  // Stare wpisy elementow, ktorych juz nie ma (po zmianie topologii), sa usuwane.
+  // Stare wpisy elementow, których już nie ma (po zmianie topologii), są usuwane.
   for (const k of Object.keys(vars)) {
     if (k.startsWith(RV) || k.startsWith(RI)) delete vars[k];
   }
@@ -473,14 +473,14 @@ function step(s: SimState, paramBag: ParamBag, dt: number): SimState {
 }
 
 /**
- * Przeliczenie wielkosci algebraicznych po zmianie parametrow.
+ * Przeliczenie wielkości algebraicznych po zmianie parametrów.
  *
- * W obwodzie niezalezne sa tylko napiecia kondensatorow i prady cewek —
- * to wielkosci ciagle, ktore nie moga zmienic sie skokowo. Wszystko inne
- * (potencjaly wezlow, prady galezi, napiecia na cewkach) wynika z biezacej
- * topologii i wartosci elementow. Po zmianie np. indukcyjnosci stare
- * wartosci w modelach towarzyszacych byly obliczone dla innego elementu
- * i prowadzilyby do bezsensownych wynikow — dlatego wyznaczamy je od nowa.
+ * W obwodzie niezależne są tylko napięcia kondensatorów i prądy cewek —
+ * to wielkości ciągłe, które nie moga zmienić się skokowo. Wszystko inne
+ * (potencjaly węzłów, prądy gałęzi, napięcia na cewkach) wynika z bieżącej
+ * topologii i wartości elementow. Po zmianie np. indukcyjności stare
+ * wartości w modelach towarzyszacych były obliczone dla innego elementu
+ * i prowadzilyby do bezsensownych wyników — dlatego wyznaczamy je od nowa.
  */
 function rebase(s: SimState, paramBag: ParamBag): SimState {
   const { net, p } = buildNetlist(paramBag);
@@ -525,7 +525,7 @@ function observe(s: SimState, paramBag: ParamBag): Observables {
   for (const id of TRACKED) {
     if (dissipative(id) && has(id)) pTotal += Math.abs(pw(id));
   }
-  // Zrodla: moc oddawana do obwodu.
+  // Źródła: moc oddawana do obwodu.
   const pSources = (has('V1') ? pw('V1') : 0) + (has('V2') ? pw('V2') : 0);
   // Moc magazynowana w elementach reaktancyjnych.
   const pStored = (has('C1') ? v('C1') * i('C1') : 0) + (has('L1') ? v('L1') * i('L1') : 0);
@@ -598,14 +598,14 @@ function applyAction(
     case 'toggle_switch': {
       const closed = params.switchClosed !== false;
       params.switchClosed = !closed;
-      message = `Lacznik ${!closed ? 'zwarty' : 'rozwarty'}.`;
+      message = `Łącznik ${!closed ? 'zwarty' : 'rozwarty'}.`;
       break;
     }
     case 'discharge_capacitor': {
       const before = s.vars[RV + 'C1'] ?? 0;
       s.vars[RV + 'C1'] = 0;
       s.vars[RI + 'C1'] = 0;
-      message = `Kondensator rozladowany: ${before.toFixed(3)} V -> 0 V.`;
+      message = `Kondensator rozładowany: ${before.toFixed(3)} V -> 0 V.`;
       break;
     }
     case 'reset_transients': {
@@ -613,14 +613,14 @@ function applyAction(
         s.vars[RV + id] = 0;
         s.vars[RI + id] = 0;
       }
-      message = 'Wyzerowano napiecia kondensatorow i prady cewek.';
+      message = 'Wyzerowano napięcia kondensatorów i prądy cewek.';
       break;
     }
     case 'set_source': {
       const volts = clamp(n('volts', 12), -60, 60);
       const before = typeof params.vSource === 'number' ? params.vSource : 0;
       params.vSource = volts;
-      message = `Napiecie zrodla ${before.toFixed(2)} V -> ${volts.toFixed(2)} V.`;
+      message = `Napięcie źródła ${before.toFixed(2)} V -> ${volts.toFixed(2)} V.`;
       break;
     }
     case 'swap_resistor': {
@@ -635,7 +635,7 @@ function applyAction(
     case 'short_r1': {
       const before = typeof params.r1 === 'number' ? params.r1 : 0;
       params.r1 = 0.01;
-      message = `R1 zwarty: ${before.toFixed(1)} Ohm -> 0,01 Ohm. Spodziewaj sie gwaltownego wzrostu pradu.`;
+      message = `R1 zwarty: ${before.toFixed(1)} Ohm -> 0,01 Ohm. Spodziewaj się gwaltownego wzrostu prądu.`;
       break;
     }
     default:
@@ -648,22 +648,22 @@ function describe(_state: SimState, paramBag: ParamBag, o: Observables): string 
   const p = readCircuitParams(paramBag);
   const spec = getTopology(p.topology);
   const lines = [
-    `Uklad: ${spec.name} (${spec.id}), t = ${o.tms.toFixed(2)} ms.`,
-    `Zrodlo: ${p.waveform === 'dc' ? 'DC' : `${p.waveform} ${p.frequency} Hz`}, SEM ${p.vSource} V, Rw = ${p.rSource} Ohm. Na zaciskach ${o.vSrc.toFixed(3)} V, prad ${o.iSrc.toFixed(5)} A.`,
-    `Elementy: ${spec.elements.join(', ')}. R1 = ${p.r1} Ohm, R2 = ${p.r2} Ohm, R3 = ${p.r3} Ohm, C1 = ${p.c1uF} uF, L1 = ${p.l1mH} mH, lacznik ${p.switchClosed ? 'zwarty' : 'rozwarty'}.`,
+    `Układ: ${spec.name} (${spec.id}), t = ${o.tms.toFixed(2)} ms.`,
+    `Źródło: ${p.waveform === 'dc' ? 'DC' : `${p.waveform} ${p.frequency} Hz`}, SEM ${p.vSource} V, Rw = ${p.rSource} Ohm. Na zaciskach ${o.vSrc.toFixed(3)} V, prąd ${o.iSrc.toFixed(5)} A.`,
+    `Elementy: ${spec.elements.join(', ')}. R1 = ${p.r1} Ohm, R2 = ${p.r2} Ohm, R3 = ${p.r3} Ohm, C1 = ${p.c1uF} uF, L1 = ${p.l1mH} mH, łącznik ${p.switchClosed ? 'zwarty' : 'rozwarty'}.`,
     `Pomiary: vOut = ${o.vOut.toFixed(4)} V, vR1 = ${o.vR1.toFixed(4)} V, iR1 = ${o.iR1.toFixed(5)} A, vC1 = ${o.vC1.toFixed(4)} V, iL1 = ${o.iL1.toFixed(5)} A.`,
-    `Bilans: moc tracona ${o.pTotal.toFixed(4)} W, rezystancja zastepcza ${o.rEq.toFixed(2)} Ohm, blad bilansu ${o.powerError.toExponential(2)} W.`,
-    o.tau > 0 ? `Stala czasowa ukladu: ${o.tau.toFixed(3)} ms.` : `Czestotliwosc charakterystyczna: ${o.fRes.toFixed(2)} Hz.`,
+    `Bilans: moc tracona ${o.pTotal.toFixed(4)} W, rezystancja zastępcza ${o.rEq.toFixed(2)} Ohm, błąd bilansu ${o.powerError.toExponential(2)} W.`,
+    o.tau > 0 ? `Stała czasowa układu: ${o.tau.toFixed(3)} ms.` : `Częstotliwość charakterystyczna: ${o.fRes.toFixed(2)} Hz.`,
   ];
   return lines.join('\n');
 }
 
 export const circuitsWorld: WorldModule = {
   id: 'circuits',
-  name: 'Laboratorium obwodow',
+  name: 'Laboratorium obwodów',
   discipline: 'Elektrotechnika — prawa Kirchhoffa, stany nieustalone, elementy nieliniowe',
   summary:
-    'Obwody rozwiazywane metoda MNA w kazdym kroku czasowym. Prawa Kirchhoffa, stale czasowe, rezonans i prostowanie — wszystko liczone, nie opowiadane.',
+    'Obwody rozwiązywane metoda MNA w każdym kroku czasowym. Prawa Kirchhoffa, stałe czasowe, rezonans i prostowanie — wszystko liczone, nie opowiadane.',
   dt: 5e-5,
   realtimeScale: 0.05,
   params,

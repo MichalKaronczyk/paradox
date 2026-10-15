@@ -11,13 +11,13 @@ export function HelpPanel(): React.JSX.Element {
       <div className="prose">
         <h3>Czym jest PARADOX</h3>
         <p>
-          Srodowisko do nauki przedmiotow scislych przez eksperymentowanie. Kazdy swiat to uklad rownan
-          rozwiazywany numerycznie w czasie rzeczywistym. Mozesz zmieniac parametry, podejmowac decyzje,
+          Środowisko do nauki przedmiotów ścisłych przez eksperymentowanie. Każdy świat to układ równań
+          rozwiazywany numerycznie w czasie rzeczywistym. Możesz zmieniac parametry, podejmowac decyzje,
           cofac czas i tworzyc alternatywne przebiegi tej samej sytuacji.
         </p>
         <p>
-          <strong>Obliczenia nie korzystaja z AI.</strong> Model jezykowy wyjasnia wyniki i proponuje
-          eksperymenty, ale kazda jego liczba jest sprawdzana wzgledem silnika, a kazdy eksperyment jest
+          <strong>Obliczenia nie korzystaja z AI.</strong> Model językowy wyjasnia wyniki i proponuje
+          eksperymenty, ale każda jego liczba jest sprawdzana względem silnika, a każdy eksperyment jest
           faktycznie przeliczany przed pokazaniem przewidywania.
         </p>
 
@@ -26,30 +26,30 @@ export function HelpPanel(): React.JSX.Element {
           <li>Wybierz dziedzine i scenariusz na pasku gornym.</li>
           <li>Uruchom symulacje i obserwuj widok 3D, wykresy oraz pasek odczytow.</li>
           <li>Zmieniaj parametry w kolumnie lewej — skutek widac natychmiast.</li>
-          <li>Gdy cos sie stanie, otworz dziennik i kliknij „wyjasnij” przy zdarzeniu.</li>
-          <li>Chcesz sprawdzic wlasne zalozenie — otworz Lustro bledow.</li>
-          <li>Zapisz eksperyment, zeby wrocic do niego pozniej albo przekazac komus plik.</li>
+          <li>Gdy cos się stanie, otwórz dziennik i kliknij „wyjaśnij” przy zdarzeniu.</li>
+          <li>Chcesz sprawdzić wlasne założenie — otwórz Lustro błędów.</li>
+          <li>Zapisz eksperyment, żeby wrocic do niego później albo przekazac komus plik.</li>
         </ul>
 
-        <h3>Cofanie czasu i alternatywne rzeczywistosci</h3>
+        <h3>Cofanie czasu i alternatywne rzeczywistości</h3>
         <p>
-          Oś czasu pod widokiem 3D przechowuje pelna historie. Klikniecie w sciezke cofa symulacje do
-          wybranej chwili. Jesli po cofnieciu zmienisz cokolwiek albo wznowisz symulacje, PARADOX{' '}
-          <strong>automatycznie utworzy nowa galaz</strong> — oryginalny przebieg zostaje nietkniety.
-          Galezie mozna nakladac na wykresy przyciskiem „porownaj”.
+          Oś czasu pod widokiem 3D przechowuje pełna historię. Kliknięcie w ścieżkę cofa symulacje do
+          wybranej chwili. Jeśli po cofnięciu zmienisz cokolwiek albo wznowisz symulacje, PARADOX{' '}
+          <strong>automatycznie utworzy nowa gałąź</strong> — oryginalny przebieg zostaje nietknięty.
+          Gałęzie można nakladac na wykresy przyciskiem „porównaj”.
         </p>
 
-        <h3>Lustro bledow poznawczych</h3>
+        <h3>Lustro błędów poznawczych</h3>
         <p>
-          Wybierasz zalozenie, np. „prad zuzywa sie w obwodzie”. PARADOX uruchamia drugi przebieg tego samego
-          silnika, w ktorym wylaczone jest dokladnie to prawo fizyki, ktore zalozenie narusza, i pokazuje,
-          w ktorej chwili oba swiaty przestaja byc podobne. Roznica jest wynikiem matematyki, nie opinii.
+          Wybierasz założenie, np. „prąd zużywa się w obwodzie”. PARADOX uruchamia drugi przebieg tego samego
+          silnika, w którym wyłączone jest dokładnie to prawo fizyki, które założenie narusza, i pokazuje,
+          w której chwili oba światy przestaja być podobne. Różnica jest wynikiem matematyki, nie opinii.
         </p>
 
         <h3>Generator misji</h3>
         <p>
-          Opisujesz zadanie zwyklym jezykiem, a system sklada z tego scenariusz — ale tylko z komponentow
-          zatwierdzonych w danym swiecie i w ich dopuszczalnych zakresach. Panel generatora pokazuje, co
+          Opisujesz zadanie zwyklym jezykiem, a system sklada z tego scenariusz — ale tylko z komponentów
+          zatwierdzonych w danym świecie i w ich dopuszczalnych zakresach. Panel generatora pokazuje, co
           zostalo rozpoznane i co walidator odrzucil.
         </p>
 
@@ -57,26 +57,26 @@ export function HelpPanel(): React.JSX.Element {
         <ul>
           <li><kbd>Spacja</kbd> — start i pauza</li>
           <li><kbd>Ctrl</kbd>+<kbd>→</kbd> — jeden krok do przodu</li>
-          <li><kbd>Ctrl</kbd>+<kbd>←</kbd> — cofnij jedna ramke</li>
-          <li><kbd>Ctrl</kbd>+<kbd>B</kbd> — nowa galaz czasu</li>
+          <li><kbd>Ctrl</kbd>+<kbd>←</kbd> — cofnij jedna ramkę</li>
+          <li><kbd>Ctrl</kbd>+<kbd>B</kbd> — nowa gałąź czasu</li>
           <li><kbd>Ctrl</kbd>+<kbd>S</kbd> — zapis eksperymentu</li>
           <li><kbd>Ctrl</kbd>+<kbd>R</kbd> — reset scenariusza</li>
           <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — wyslanie pytania do AI</li>
         </ul>
 
-        <h3>Biezacy swiat: {engine.world.name}</h3>
+        <h3>Bieżący świat: {engine.world.name}</h3>
         <p>{engine.world.summary}</p>
         <p className="dim">
-          Dziedzina: {engine.world.discipline}. Krok calkowania: {engine.world.dt} s. Parametrow:{' '}
+          Dziedzina: {engine.world.discipline}. Krok całkowania: {engine.world.dt} s. Parametrów:{' '}
           {engine.world.params.length}. Metryk: {engine.world.metrics.length}. Akcji: {engine.world.actions.length}.
-          Osi bledow poznawczych: {engine.world.misconceptions.length}.
+          Osi błędów poznawczych: {engine.world.misconceptions.length}.
         </p>
 
         <h3>Model obliczeniowy</h3>
         <p>
           {engine.world.id === 'mars'
-            ? 'Uklad rownan rozniczkowych bilansu masy i energii, calkowany metoda Rungego-Kutty 4. rzedu. Cisnienia czastkowe z rownania Clapeyrona, fotosynteza limitowana zaleznoscia Michaelisa-Menten, rozdzial mocy wedlug priorytetow urzadzen.'
-            : 'Zmodyfikowana analiza wezlowa (MNA) rozwiazywana w kazdym kroku czasowym. Elementy reaktancyjne w modelach towarzyszacych metody trapezow, elementy nieliniowe linearyzowane metoda Newtona-Raphsona z ograniczaniem napiecia na zlaczu.'}
+            ? 'Układ równań różniczkowych bilansu masy i energii, całkowany metoda Rungego-Kutty 4. rzędu. Ciśnienia cząstkowe z równania Clapeyrona, fotosynteza limitowana zależnością Michaelisa-Menten, rozdział mocy według priorytetow urządzeń.'
+            : 'Zmodyfikowana analiza węzłowa (MNA) rozwiązywana w każdym kroku czasowym. Elementy reaktancyjne w modelach towarzyszacych metody trapezów, elementy nieliniowe linearyzowane metoda Newtona-Raphsona z ograniczaniem napięcia na złączu.'}
         </p>
       </div>
     </div>

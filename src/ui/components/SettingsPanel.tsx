@@ -1,9 +1,9 @@
 /**
  * Ustawienia warstwy AI.
  *
- * Domyslnie aplikacja nie wychodzi do sieci. Uzytkownik moze wlaczyc
- * dostawce zewnetrznego — wszyscy wymienieni maja darmowy poziom
- * uzytkowania albo dzialaja w calosci lokalnie.
+ * Domyślnie aplikacja nie wychodzi do sieci. Użytkownik może wlaczyc
+ * dostawcę zewnętrznego — wszyscy wymienieni mają darmowy poziom
+ * użytkowania albo działają w całości lokalnie.
  */
 
 import React, { useState } from 'react';
@@ -34,13 +34,13 @@ export function SettingsPanel(): React.JSX.Element {
       <div className="prose" style={{ marginBottom: 14 }}>
         <h3>Warstwa AI</h3>
         <p>
-          Silnik symulacji nie korzysta z AI do zadnych obliczen. Model jezykowy sluzy wylacznie do wyjasniania
-          wynikow i proponowania eksperymentow, a <strong>kazda jego odpowiedz jest walidowana</strong> wzgledem
+          Silnik symulacji nie korzysta z AI do żadnych obliczeń. Model językowy sluzy wyłącznie do wyjasniania
+          wyników i proponowania eksperymentów, a <strong>każda jego odpowiedź jest walidowana</strong> względem
           liczb z silnika.
         </p>
         <p>
-          Tryb domyslny — <strong>silnik lokalny</strong> — dziala bez internetu i bez klucza. Pozostali dostawcy
-          sa opcjonalni.
+          Tryb domyślny — <strong>silnik lokalny</strong> — działa bez internetu i bez klucza. Pozostali dostawcy
+          są opcjonalni.
         </p>
       </div>
 
@@ -71,7 +71,7 @@ export function SettingsPanel(): React.JSX.Element {
           </label>
           {!settings.ai.allowNetwork && (
             <div className="help acc" style={{ marginBottom: 12 }}>
-              Wywolania sa wylaczone — aplikacja korzysta z silnika lokalnego i wyraznie to oznacza w kazdej odpowiedzi.
+              Wywolania są wyłączone — aplikacja korzysta z silnika lokalnego i wyraznie to oznacza w każdej odpowiedzi.
             </div>
           )}
 
@@ -88,7 +88,7 @@ export function SettingsPanel(): React.JSX.Element {
                 autoComplete="off"
               />
               <div className="help" style={{ marginBottom: 12 }}>
-                Klucz jest przechowywany lokalnie w pliku ustawien aplikacji i nigdy nie trafia do okna przegladarki —
+                Klucz jest przechowywany lokalnie w pliku ustawień aplikacji i nigdy nie trafia do okna przeglądarki —
                 zapytania wychodza z procesu glownego.
                 {current.signupUrl && (
                   <>
@@ -127,7 +127,7 @@ export function SettingsPanel(): React.JSX.Element {
             placeholder={current.defaultBaseUrl}
           />
           <div className="help" style={{ marginBottom: 12 }}>
-            Pozostaw puste, aby uzyc adresu domyslnego.
+            Pozostaw puste, aby uzyc adresu domyślnego.
           </div>
 
           <div className="param">
@@ -143,11 +143,11 @@ export function SettingsPanel(): React.JSX.Element {
               value={settings.ai.temperature}
               onChange={(e) => setAi({ temperature: Number(e.target.value) })}
             />
-            <div className="help">Niskie wartosci dajea bardziej przewidywalne wyjasnienia.</div>
+            <div className="help">Niskie wartości dajea bardziej przewidywalne wyjaśnienia.</div>
           </div>
 
           <button className="btn" onClick={() => void runTest()} disabled={testing}>
-            {testing ? 'Sprawdzanie...' : 'Sprawdz polaczenie'}
+            {testing ? 'Sprawdzanie...' : 'Sprawdź połączenie'}
           </button>
           {testResult && (
             <div className="help" style={{ marginTop: 7 }}>
@@ -160,9 +160,9 @@ export function SettingsPanel(): React.JSX.Element {
       <div className="prose" style={{ marginTop: 20 }}>
         <h3>Zachowanie przy braku dostawcy</h3>
         <p>
-          Jesli dostawca zwroci blad, przekroczy limit czasu albo odpowie w niepoprawnym formacie, PARADOX
-          automatycznie przechodzi na silnik lokalny i zapisuje to w rozmowie. Nie ma stanu, w ktorym aplikacja
-          przestaje dzialac z powodu niedostepnosci zewnetrznego API.
+          Jeśli dostawca zwroci błąd, przekroczy limit czasu albo odpowie w niepoprawnym formacie, PARADOX
+          automatycznie przechodzi na silnik lokalny i zapisuje to w rozmowie. Nie ma stanu, w którym aplikacja
+          przestaje dzialac z powodu niedostepnosci zewnętrznego API.
         </p>
       </div>
     </div>

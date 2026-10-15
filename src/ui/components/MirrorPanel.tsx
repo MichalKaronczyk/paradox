@@ -1,9 +1,9 @@
 /**
  * Misconception Mirror.
  *
- * Uzytkownik wybiera zalozenie, ktore chce sprawdzic. System uruchamia
+ * Użytkownik wybiera założenie, które chce sprawdzić. System uruchamia
  * drugi przebieg tego samego silnika z wylaczonym konkretnym prawem fizyki
- * i pokazuje, gdzie oba swiaty sie rozjezdzaja — z liczbami, nie z opowiescia.
+ * i pokazuje, gdzie oba światy się rozjezdzaja — z liczbami, nie z opowiescia.
  */
 
 import React, { useState } from 'react';
@@ -44,16 +44,16 @@ export function MirrorPanel(): React.JSX.Element {
   return (
     <div className="scroll pad">
       <div className="prose" style={{ marginBottom: 12 }}>
-        <h3>Porownanie alternatywnych modeli</h3>
+        <h3>Porównanie alternatywnych modeli</h3>
         <p>
-          Wybierz zalozenie, ktore chcesz sprawdzic. PARADOX uruchomi <strong>drugi przebieg tego samego silnika</strong>{' '}
-          — z wylaczonym dokladnie tym prawem fizyki, ktore to zalozenie narusza — i pokaze, w ktorym momencie
-          oba swiaty przestaja byc do siebie podobne.
+          Wybierz założenie, które chcesz sprawdzić. PARADOX uruchomi <strong>drugi przebieg tego samego silnika</strong>{' '}
+          — z wylaczonym dokładnie tym prawem fizyki, które to założenie narusza — i pokaze, w którym momencie
+          oba światy przestaja być do siebie podobne.
         </p>
       </div>
 
       <div className="row" style={{ marginBottom: 10 }}>
-        <span className="label">Okno porownania</span>
+        <span className="label">Okno porównania</span>
         <select value={horizon} onChange={(e) => setHorizon(Number(e.target.value))} style={{ width: 110 }}>
           {options.map((o) => (
             <option key={o.v} value={o.v}>
@@ -67,7 +67,7 @@ export function MirrorPanel(): React.JSX.Element {
       {mirror && (
         <div style={{ marginTop: 16 }}>
           <div className="row" style={{ marginBottom: 8 }}>
-            <span className="label">Wynik porownania</span>
+            <span className="label">Wynik porównania</span>
             <span className="spacer" />
             <button className="btn sm ghost" onClick={clearMirror}>
               Zamknij
@@ -100,14 +100,14 @@ export function MirrorPanel(): React.JSX.Element {
           />
 
           <div className="tiny" style={{ marginBottom: 10 }}>
-            <span className="okc">— ciagla</span> <span className="dim">model poprawny</span>
+            <span className="okc">— ciągła</span> <span className="dim">model poprawny</span>
             {'   '}
             <span className="acc">- - przerywana</span> <span className="dim">model hipotezy</span>
           </div>
 
           <div style={{ marginBottom: 10 }}>
             <div className="kv">
-              <span>Moment rozjechania sie modeli</span>
+              <span>Moment rozjechania się modeli</span>
               <span>
                 {mirror.divergenceTime === null
                   ? 'nie nastapilo'
@@ -115,23 +115,23 @@ export function MirrorPanel(): React.JSX.Element {
               </span>
             </div>
             <div className="kv">
-              <span>Maksymalna roznica wzgledna</span>
+              <span>Maksymalna różnica wzgledna</span>
               <span>{fmt(mirror.maxRelDiff * 100, 2)} %</span>
             </div>
             <div className="kv">
-              <span>Maksymalna roznica bezwzgledna</span>
+              <span>Maksymalna różnica bezwzgledna</span>
               <span>
                 {fmt(mirror.maxAbsDiff, spec?.precision ?? 3)} {spec?.unit}
               </span>
             </div>
             <div className="kv">
-              <span>Wartosc koncowa — model poprawny</span>
+              <span>Wartość końcowa — model poprawny</span>
               <span>
                 {fmt(mirror.finalTruth, spec?.precision ?? 3)} {spec?.unit}
               </span>
             </div>
             <div className="kv">
-              <span>Wartosc koncowa — model hipotezy</span>
+              <span>Wartość końcowa — model hipotezy</span>
               <span>
                 {fmt(mirror.finalHypothesis, spec?.precision ?? 3)} {spec?.unit}
               </span>
@@ -147,7 +147,7 @@ export function MirrorPanel(): React.JSX.Element {
           {mirror.sideEffects.length > 0 && (
             <div style={{ marginTop: 10 }}>
               <div className="label" style={{ marginBottom: 4 }}>
-                Skutki uboczne zalozenia
+                Skutki uboczne założenia
               </div>
               {mirror.sideEffects.map((e) => {
                 const s = world.metrics.find((m) => m.key === e.metric);
@@ -164,21 +164,21 @@ export function MirrorPanel(): React.JSX.Element {
           )}
 
           <div className="tiny dim" style={{ marginTop: 12 }}>
-            Oba przebiegi policzyl ten sam integrator, na tym samym stanie poczatkowym. Jedyna roznica to
-            wylaczone prawo fizyczne odpowiadajace sprawdzanemu zalozeniu. Komentarz warstwy AI znajdziesz
+            Oba przebiegi policzyl ten sam integrator, na tym samym stanie początkowym. Jedyna różnica to
+            wyłączone prawo fizyczne odpowiadajace sprawdzanemu zalozeniu. Komentarz warstwy AI znajdziesz
             w panelu rozmowy.
           </div>
         </div>
       )}
       <div className="label" style={{ margin: '14px 0 6px' }}>
-        Zalozenia do sprawdzenia
+        Założenia do sprawdzenia
       </div>
       {world.misconceptions.map((axis) => (
         <div key={axis.id} className={`axis-card ${axisId === axis.id ? 'sel' : ''}`}>
           <div className="label">{axis.label}</div>
           <div className="claim">{axis.claim}</div>
           <button className="btn sm" disabled={busy} onClick={() => void runMirrorAxis(axis.id, horizon)}>
-            {busy && axisId === axis.id ? 'Liczenie...' : 'Sprawdz to zalozenie'}
+            {busy && axisId === axis.id ? 'Liczenie...' : 'Sprawdź to założenie'}
           </button>
         </div>
       ))}

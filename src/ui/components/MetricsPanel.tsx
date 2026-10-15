@@ -1,6 +1,6 @@
 /**
- * Panel odczytow: wszystkie metryki swiata, pogrupowane, z paskiem zakresu
- * bezpiecznego. Klikniecie metryki dodaje ja do wykresu.
+ * Panel odczytow: wszystkie metryki świata, pogrupowane, z paskiem zakresu
+ * bezpiecznego. Kliknięcie metryki dodaje ja do wykresu.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -24,7 +24,7 @@ function MetricRow({ spec }: { spec: MetricSpec }): React.JSX.Element {
     <div
       className={`metric ${inSafe ? 'ok' : 'out'}`}
       onClick={() => toggle(spec.key)}
-      title={`${spec.description}\n\nKliknij, aby ${onChart ? 'usunac z wykresu' : 'dodac do wykresu'}.`}
+      title={`${spec.description}\n\nKliknij, aby ${onChart ? 'usunąć z wykresu' : 'dodać do wykresu'}.`}
       style={{ cursor: 'pointer' }}
     >
       <span className="m-name">

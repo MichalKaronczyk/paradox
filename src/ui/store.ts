@@ -2,9 +2,9 @@
  * Magazyn stanu aplikacji.
  *
  * Silnik symulacji jest obiektem mutowalnym trzymanym poza drzewem Reacta —
- * przerysowanie wymusza licznik `tick`. Dzieki temu petla symulacji moze
- * chodzic z pelna czestotliwoscia, a interfejs odswieza sie w tempie,
- * ktore ma sens dla czlowieka (okolo 20 razy na sekunde).
+ * przerysowanie wymusza licznik `tick`. Dzięki temu pętla symulacji może
+ * chodzic z pełna czestotliwoscia, a interfejs odswieza się w tempie,
+ * które ma sens dla czlowieka (około 20 razy na sekunde).
  */
 
 import { create } from 'zustand';
@@ -228,9 +228,9 @@ export const useApp = create<AppStore>((set, get) => ({
 
   fork: (name) => {
     const { engine } = get();
-    const b = engine.fork(name ?? `Rzeczywistosc ${String.fromCharCode(65 + engine.timeline.branches.size)}`);
+    const b = engine.fork(name ?? `Rzeczywistość ${String.fromCharCode(65 + engine.timeline.branches.size)}`);
     set((s) => ({ tick: s.tick + 1, dirty: true }));
-    get().toast('success', `Utworzono galaz "${b.name}". Zmiany od tej chwili nie dotykaja oryginalu.`);
+    get().toast('success', `Utworzono gałąź "${b.name}". Zmiany od tej chwili nie dotykaja oryginalu.`);
   },
 
   switchBranch: (id) => {
@@ -244,7 +244,7 @@ export const useApp = create<AppStore>((set, get) => ({
 
   removeBranch: (id) => {
     const ok = get().engine.timeline.remove(id);
-    if (!ok) get().toast('warning', 'Nie mozna usunac ostatniej galezi.');
+    if (!ok) get().toast('warning', 'Nie można usunąć ostatniej gałęzi.');
     set((s) => ({ tick: s.tick + 1, dirty: true, compareBranchId: s.compareBranchId === id ? null : s.compareBranchId }));
   },
 
@@ -274,7 +274,7 @@ export const useApp = create<AppStore>((set, get) => ({
         aiBusy: false,
         conversation: [
           ...s.conversation,
-          { role: 'assistant', content: `Blad warstwy AI: ${(e as Error).message}`, at: new Date().toISOString(), source: 'blad' },
+          { role: 'assistant', content: `Błąd warstwy AI: ${(e as Error).message}`, at: new Date().toISOString(), source: 'błąd' },
         ],
       }));
     }
@@ -287,7 +287,7 @@ export const useApp = create<AppStore>((set, get) => ({
       panel: 'ai',
       conversation: [
         ...s.conversation,
-        { role: 'user', content: `Wyjasnij zdarzenie: ${event.message}`, at: new Date().toISOString() },
+        { role: 'user', content: `Wyjaśnij zdarzenie: ${event.message}`, at: new Date().toISOString() },
       ],
     }));
     try {
@@ -306,7 +306,7 @@ export const useApp = create<AppStore>((set, get) => ({
     const axis = engine.world.misconceptions.find((m) => m.id === axisId);
     if (!axis) return;
     set({ mirrorBusy: true, mirrorAxisId: axisId, panel: 'mirror' });
-    // Odroczenie do nastepnej klatki, zeby interfejs zdazyl pokazac stan pracy.
+    // Odroczenie do nastepnej klatki, żeby interfejs zdazyl pokazać stan pracy.
     await new Promise((r) => setTimeout(r, 0));
     try {
       const result = runMirror(engine.world, engine.state, engine.params, axis, {
@@ -348,7 +348,7 @@ export const useApp = create<AppStore>((set, get) => ({
     try {
       set({ library: await getStore().list() });
     } catch (e) {
-      get().toast('warning', `Nie udalo sie odczytac biblioteki: ${(e as Error).message}`);
+      get().toast('warning', `Nie udało się odczytac biblioteki: ${(e as Error).message}`);
     }
   },
 
@@ -368,7 +368,7 @@ export const useApp = create<AppStore>((set, get) => ({
       await get().refreshLibrary();
       get().toast('success', `Zapisano eksperyment "${meta.name}".`);
     } catch (e) {
-      get().toast('critical', `Zapis nie powiodl sie: ${(e as Error).message}`);
+      get().toast('critical', `Zapis nie powiodl się: ${(e as Error).message}`);
     }
   },
 
@@ -390,16 +390,16 @@ export const useApp = create<AppStore>((set, get) => ({
         dirty: false,
         panel: 'charts',
       }));
-      get().toast('success', `Wczytano "${file.name}" (${metaOf(file).branchCount} galezi).`);
+      get().toast('success', `Wczytano "${file.name}" (${metaOf(file).branchCount} gałęzi).`);
     } catch (e) {
-      get().toast('critical', `Nie udalo sie otworzyc: ${(e as Error).message}`);
+      get().toast('critical', `Nie udało się otworzyć: ${(e as Error).message}`);
     }
   },
 
   deleteExperiment: async (id) => {
     await getStore().remove(id);
     await get().refreshLibrary();
-    get().toast('info', 'Eksperyment usuniety.');
+    get().toast('info', 'Eksperyment usunięty.');
   },
 
   newExperiment: () => {

@@ -40,7 +40,7 @@ export function StatusBar(): React.JSX.Element {
         );
       })}
       <div className="cell">
-        <b>Galezie</b>
+        <b>Gałęzie</b>
         <span>{engine.timeline.branches.size}</span>
       </div>
       <div className="cell">
@@ -51,12 +51,12 @@ export function StatusBar(): React.JSX.Element {
         <b>AI</b>
         <span>
           {provider?.name ?? settings.ai.providerId}
-          {networkOff ? ' (siec wyl.)' : ''}
+          {networkOff ? ' (sieć wyl.)' : ''}
         </span>
       </div>
       <div className="cell">
         <b>Tryb</b>
-        <span>{isDesktop() ? 'desktop' : 'przegladarka'}</span>
+        <span>{isDesktop() ? 'desktop' : 'przeglądarka'}</span>
       </div>
       <div className="cell">
         <b>Wersja</b>
